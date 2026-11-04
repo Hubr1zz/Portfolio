@@ -706,7 +706,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--signal); outlin
 .page-design .project-grid { grid-template-columns: minmax(0, 1fr); gap: 40px; }
 .page-design .preview-media { aspect-ratio: auto; height: auto; min-height: 340px; overflow: hidden; }
 
-@media (min-width: 601px) and (max-width: 1100px) {
+@media (min-width: 601px) and (max-width: 1240px) {
   .featured-card:first-child .feature-copy::after { content: ""; position: absolute; top: 0; bottom: 0; right: -12px; width: 1px; background: var(--line-strong); pointer-events: none; }
 }
 
@@ -715,7 +715,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--signal); outlin
   .page-design .preview-copy { padding: 28px 32px; }
 }
 
-@media (min-width: 1101px) {
+@media (min-width: 1241px) {
   .featured-card:not(:last-child) .feature-copy::after { content: ""; position: absolute; top: 0; bottom: 0; right: -12px; width: 1px; background: var(--line-strong); pointer-events: none; }
 }
 
@@ -790,7 +790,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--signal); outlin
 .image-dialog-caption a { color: var(--signal); text-decoration: underline; text-underline-offset: 4px; }
 @keyframes dialogIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
-@media (max-width: 1100px) {
+/* Three featured cards share a row only from 1241px: below that a third of the container is too narrow for the ActionChainWeaver diagram, whose labels would break mid-word. */
+@media (max-width: 1240px) {
   .featured-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
@@ -1298,4 +1299,44 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--signal); outlin
 @media (prefers-reduced-motion: reduce) {
   .case-number::before { animation: none !important; transform: none !important; opacity: .42 !important; }
   .case-runner { transition: none; }
+}
+
+/* Tablet grid (601–960px): 8 columns with 24px gutters, between the 12-column desktop grid and the full-width phone layout. Text snaps to two shared axes, column 3 (indented copy, aligned with chapter titles) and column 5 (the half line); figures stay full width. */
+@media (min-width: 601px) and (max-width: 960px) {
+  .intro-bottom, .profile-section, .featured-section .section-heading, .discipline-link, .site-footer { grid-template-columns: repeat(8, minmax(0, 1fr)); column-gap: 24px; }
+  .intro-summary { grid-column: 1 / 7; }
+  .intro-actions { width: auto; grid-column: 3 / -1; margin-left: 0; }
+  .profile-title-group { grid-column: 1 / -1; }
+  .profile-copy { grid-column: 3 / -1; }
+  .featured-section .section-heading > div { grid-column: 1 / 5; }
+  .featured-section .section-heading > p { grid-column: 5 / -1; }
+  .discipline-link .index, .discipline-link h3, .discipline-link p, .discipline-link .arrow { grid-row: 1; }
+  .discipline-link .index { grid-column: 1; }
+  .discipline-link h3 { grid-column: 1 / 5; padding-left: 72px; }
+  .discipline-link p { grid-column: 5 / 8; }
+  .discipline-link .arrow { grid-column: 8; }
+  .site-footer > div:first-child { grid-column: 1 / 5; }
+  .footer-links { grid-column: 5 / -1; }
+  .case-header, .case-section, .case-runner, .case-contents, .case-section-heading { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  .case-heading { grid-column: 1 / 7; }
+  .case-number { grid-column: 7 / -1; }
+  .case-summary { grid-column: 1 / 7; }
+  .case-runner ol { grid-column: 1 / 4; }
+  .case-runner-current { grid-column: 4 / 7; }
+  .case-runner-back { grid-column: 7 / -1; }
+  .case-section-heading > span { grid-column: 1 / 3; }
+  .case-section-heading h2, .case-copy { grid-column: 3 / -1; }
+  .case-bullets li { grid-template-columns: 32px minmax(0, 1fr); row-gap: 6px; }
+  .case-bullets p { grid-column: 2; }
+}
+/* Below 761px the back link keeps only its arrow, so the chapter numbers and the current title take its room. */
+@media (min-width: 601px) and (max-width: 760px) {
+  .case-runner ol { grid-column: 1 / 5; }
+  .case-runner-current { grid-column: 5 / 8; }
+  .case-runner-back { grid-column: 8 / -1; }
+}
+/* Where the featured grid has two columns, the third card spans both: media on the left half, copy on the right. Below 801px its diagram labels would break mid-word at half width, so it keeps the full-width stacked card. */
+@media (min-width: 801px) and (max-width: 1240px) {
+  .featured-card:last-child { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
+  .featured-card:last-child .feature-media { margin-bottom: 0; }
 }

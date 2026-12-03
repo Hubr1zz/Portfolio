@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { assetPath, InternalLink } from "./portfolio-links";
 import { MarginContours } from "./presentation-extras";
 import { getBoardItems, getTabProjects, projects, tabs, type BoardItem, type DiagramId, type PageId, type Project, type TabId } from "./portfolio-data";
+import { renderingProjects, type RenderingProject } from "./rendering-projects-data";
 import { useI18n } from "./i18n";
 
 export type { PageId } from "./portfolio-data";
@@ -14,7 +15,7 @@ export type ShellPage = PageId | "other";
 const originStorageKey = "portfolio-origin";
 const resumeHref = assetPath("/resume/Ziang-Zhou-Resume.pdf");
 
-function rememberProjectOrigin(event: MouseEvent<HTMLAnchorElement>, projectId: string) {
+export function rememberProjectOrigin(event: MouseEvent<HTMLAnchorElement>, projectId: string) {
   if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
     return;
   try {
@@ -66,7 +67,7 @@ function isPortfolioPath(path: string) {
   return normalizedPath === "/" || tabs.some((tab) => normalizePortfolioPath(tab.path) === normalizedPath);
 }
 
-function categoryMeta(category: TabId) {
+export function categoryMeta(category: TabId) {
   return tabs.find((tab) => tab.id === category) ?? tabs[0];
 }
 
@@ -74,7 +75,7 @@ function categoryPath(category: TabId) {
   return categoryMeta(category).path;
 }
 
-function BackLink({ category, projectId, className, compact = false, children }: { category: TabId; projectId: string; className?: string; compact?: boolean; children: ReactNode }) {
+export function BackLink({ category, projectId, className, compact = false, children }: { category: TabId; projectId: string; className?: string; compact?: boolean; children: ReactNode }) {
   const { localizeTab, t } = useI18n();
   const defaultHref = categoryPath(category) + "#project-" + projectId;
   const [href, setHref] = useState(defaultHref);
@@ -661,52 +662,33 @@ function ProjectPreview({ project }: { project: Project }) {
   );
 }
 
-function RenderingGallery({ project, standalone = false }: { project?: Project; standalone?: boolean }) {
-  const { localizeBoardItems, t } = useI18n();
-  const items = useMemo(() => project ? localizeBoardItems(project.id, getBoardItems(project)) : [], [localizeBoardItems, project]);
-  const [selectedIndex, setSelectedIndex] = useState(0);
-  const activeIndex = Math.min(selectedIndex, Math.max(0, items.length - 1));
-  const selected = items[activeIndex] ?? items[0];
-
-  if (!project || !selected)
-    return null;
-
-  const selectPrevious = () => setSelectedIndex((current) => Math.max(0, current - 1));
-  const selectNext = () => setSelectedIndex((current) => Math.min(items.length - 1, current + 1));
-
+// A rendering study card: the same markup as ProjectPreview, opening the study's own page under the Rendering Studies hub.
+export function RenderingProjectPreview({ project }: { project: RenderingProject }) {
+  const { localizeRenderingProject, t } = useI18n();
+  const localized = localizeRenderingProject(project);
   return (
-    <section id="project-rendering-studies" className={"rendering-gallery" + (standalone ? " rendering-gallery-standalone" : "")} tabIndex={-1} aria-labelledby="rendering-gallery-heading">
-      <div className="archive-group-heading">
-        <span>{standalone ? "01" : "03"}</span>
-        <div className="reading-surface">
-          <h2 id="rendering-gallery-heading">{t("gallery.title")}</h2>
-          <p>{t("gallery.description")}</p>
+    <article id={"project-" + localized.id} className="project-preview" tabIndex={-1}>
+      <InternalLink className="project-preview-link" href={"/projects/rendering-studies/" + localized.id} onClick={(event) => rememberProjectOrigin(event, "rendering-studies")}>
+        <div className="preview-media"><Image src={assetPath(localized.cover.poster)} alt={localized.cover.alt} width={1200} height={720} sizes="(max-width: 760px) 100vw, 50vw" unoptimized /></div>
+        <div className="preview-copy reading-surface">
+          <div className="preview-meta">
+            <span>{localized.index}</span>
+            <span>{localized.year}</span>
+          </div>
+          <h2>{localized.title}</h2>
+          <p className="preview-description">{localized.description}</p>
+          <ul className="tag-list" aria-label={localized.title + " " + t("case.technologies")}>
+            {localized.tags.slice(0, 3).map((tag) => <li key={tag}>{tag}</li>)}
+          </ul>
+          <span className="preview-link details-action"><span>{t("common.viewDetails")}</span><span aria-hidden="true">↗</span></span>
         </div>
-      </div>
-      <div className="rendering-gallery-controls">
-        <button type="button" onClick={selectPrevious} disabled={activeIndex === 0} aria-label={t("gallery.previousLabel")}>{t("gallery.previous")}</button>
-        <button type="button" onClick={selectNext} disabled={activeIndex === items.length - 1} aria-label={t("gallery.nextLabel")}>{t("gallery.next")}</button>
-      </div>
-      <div className="rendering-gallery-strip" aria-label={t("gallery.title")}>
-        {items.map((item, index) => <button key={item.id} type="button" aria-pressed={activeIndex === index} onClick={() => setSelectedIndex(index)}>
-          {item.image && <Image src={assetPath(item.image)} alt="" width={240} height={150} sizes="120px" unoptimized />}
-          <span className="reading-surface">{item.title}</span>
-        </button>)}
-      </div>
-      <div className="rendering-gallery-stage">
-        <div className="rendering-stage-media">
-          {selected.image ? <Image src={assetPath(selected.image)} alt={selected.imageAlt ?? selected.title} width={1600} height={1000} sizes="(max-width: 760px) 100vw, 62vw" unoptimized /> : <ProjectVisual project={project} />}
-        </div>
-        <div className="rendering-stage-copy reading-surface">
-          <span>{String(activeIndex + 1).padStart(2, "0")} / {String(items.length).padStart(2, "0")}</span>
-          <h3 aria-live="polite">{selected.title}</h3>
-          <p>{selected.description}</p>
-          {selected.details && <p>{selected.details}</p>}
-        </div>
-      </div>
-      {!standalone && <InternalLink className="rendering-gallery-link" href="/projects/rendering-studies" onClick={(event) => rememberProjectOrigin(event, "rendering-studies")}>{t("gallery.full")}</InternalLink>}
-    </section>
+      </InternalLink>
+    </article>
   );
+}
+
+function RenderingProjectGrid() {
+  return <div className="project-grid">{renderingProjects.map((project) => <RenderingProjectPreview key={project.id} project={project} />)}</div>;
 }
 
 function archiveGroupCopy(page: TabId, t: ReturnType<typeof useI18n>["t"]) {
@@ -764,7 +746,16 @@ function ArchivePage({ page }: { page: TabId }) {
                 {studyProjects.map((project) => <ProjectPreview key={project.id} project={project} />)}
               </div>
             </section>
-            <RenderingGallery project={localizedProjects.technical.find((project) => project.id === "rendering-studies")} />
+            <section id="project-rendering-studies" className="archive-group" tabIndex={-1} aria-labelledby="rendering-studies-heading">
+              <div className="archive-group-heading">
+                <span>03</span>
+                <div className="reading-surface">
+                  <h2 id="rendering-studies-heading">{t("rendering.title")}</h2>
+                  <p>{t("rendering.description")}</p>
+                </div>
+              </div>
+              <RenderingProjectGrid />
+            </section>
           </>
         ) : (
           <section className="archive-group" aria-labelledby="archive-projects-heading">
@@ -785,8 +776,17 @@ function ArchivePage({ page }: { page: TabId }) {
   );
 }
 
+function CaseVideo({ item }: { item: BoardItem }) {
+  const { t } = useI18n();
+  if (!item.video)
+    return null;
+  return <video key={item.video} src={assetPath(item.video)} poster={item.videoPoster ? assetPath(item.videoPoster) : undefined} width={item.videoWidth} height={item.videoHeight} controls playsInline preload="none" aria-label={item.videoAlt ?? item.title}><track kind="captions" /><a href={assetPath(item.video)}>{t("case.openVideo")}</a></video>;
+}
+
 function CaseMedia({ item, project, onExpand }: { item: BoardItem; project: Project; onExpand: (event: MouseEvent<HTMLButtonElement>, item: BoardItem) => void }) {
   const { t } = useI18n();
+  if (item.video)
+    return <div className="case-media"><CaseVideo item={item} /></div>;
   if (item.image)
     return <div className="case-media"><Image src={assetPath(item.image)} alt={item.imageAlt ?? item.title} width={item.imageWidth} height={item.imageHeight} sizes="(max-width: 900px) 100vw, 65vw" unoptimized /><button className="media-expand" type="button" onClick={(event) => onExpand(event, item)} aria-label={t("case.enlarge") + ": " + item.title}>{t("case.enlarge")} ↗</button></div>;
   // Document pages sit side by side like a contact sheet; each page opens full size in the image dialog.
@@ -846,14 +846,14 @@ function chapterNumber(index: number) {
   return String(index + 1).padStart(2, "0");
 }
 
-function CaseBullets({ bullets }: { bullets: NonNullable<BoardItem["bullets"]> }) {
+export function CaseBullets({ bullets }: { bullets: NonNullable<BoardItem["bullets"]> }) {
   return <ul className="case-bullets">{bullets.map((bullet, index) => <li key={bullet.title}><span>{chapterNumber(index)}</span><strong>{bullet.title}</strong><p>{bullet.text}</p></li>)}</ul>;
 }
 
 // Chapters stack as number and title, a full-width figure, then the copy: lead and details side by side, links and sources under the details, key points across both columns.
 function CaseSection({ item, index, project, onExpand }: { item: BoardItem; index: number; project: Project; onExpand: ExpandHandler }) {
   const { t } = useI18n();
-  const flipped = Boolean(item.image || item.diagram || item.visual) && index % 2 === 1;
+  const flipped = Boolean(item.video || item.image || item.diagram || item.visual) && index % 2 === 1;
   return (
     <section tabIndex={-1} className={"case-section" + (flipped ? " is-flipped" : "")} id={"chapter-" + item.id}>
       <header className="case-section-heading reading-surface">
@@ -940,6 +940,8 @@ function ProjectDetailContent({ project, category }: { project: Project & { cate
   const articles = useMemo(() => project.articles ?? [], [project.articles]);
   const isComparative = articles.length > 0;
   const hasBoardContent = hasCaseMedia || project.id === "tactics-design" || project.id === "action-chain-weaver";
+  // The Rendering Studies hub lists its studies instead of chapters, so it has no chapter index, runner or cover figure.
+  const isRenderingHub = project.id === "rendering-studies";
   const items = useMemo(() => hasBoardContent ? localizeBoardItems(project.id, getBoardItems(project)) : [], [hasBoardContent, localizeBoardItems, project]);
   const [activeSection, setActiveSection] = useState(items[0]?.id ?? articles[0]?.id ?? "overview");
   const [dialogItem, setDialogItem] = useState<BoardItem | null>(null);
@@ -947,7 +949,11 @@ function ProjectDetailContent({ project, category }: { project: Project & { cate
   const runnerRef = useRef<HTMLElement | null>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
   const meta = localizeTab(categoryMeta(category));
-  const tocEntries = useMemo(() => items.length ? items.map((item) => ({ id: item.id, title: item.title })) : articles.length ? articles.map((article) => ({ id: article.id, title: article.title })) : project.details ? [{ id: "overview", title: t("case.overview") }] : [], [articles, items, project.details, t]);
+  const tocEntries = useMemo(() => {
+    if (isRenderingHub)
+      return [];
+    return items.length ? items.map((item) => ({ id: item.id, title: item.title })) : articles.length ? articles.map((article) => ({ id: article.id, title: article.title })) : project.details ? [{ id: "overview", title: t("case.overview") }] : [];
+  }, [articles, isRenderingHub, items, project.details, t]);
 
   useEffect(() => {
     if (!tocEntries.length)
@@ -1025,13 +1031,24 @@ function ProjectDetailContent({ project, category }: { project: Project & { cate
             </div>
           )}
         </div>
-        {!isComparative && project.details && items.length > 0 && <p className="case-summary reading-surface">{project.details}</p>}
+        {!isComparative && project.details && (items.length > 0 || isRenderingHub) && <p className="case-summary reading-surface">{project.details}</p>}
         {project.attribution && <aside className="source-credit" aria-label={project.attribution.title}><div><span>{project.attribution.title}</span><p>{project.attribution.text}</p></div><div className="source-credit-links">{project.attribution.links.map((link) => <a key={link.href} href={link.href} target="_blank" rel="noreferrer">{link.label} ↗</a>)}</div></aside>}
-        {!tocEntries.length && <div className="case-cover-figure"><ProjectCover project={project} /></div>}
+        {!tocEntries.length && !isRenderingHub && <div className="case-cover-figure"><ProjectCover project={project} /></div>}
         {tocEntries.length > 0 && <CaseContents entries={tocEntries} onSelect={setActiveSection} />}
       </header>
       {tocEntries.length > 0 && <CaseRunner entries={tocEntries} activeSection={activeSection} onSelect={setActiveSection} category={category} projectId={project.id} resting={runnerResting} runnerRef={runnerRef} />}
       {tocEntries.length > 0 && <div className="case-layout"><CaseSections items={items} articles={articles} project={project} onExpand={openImage} /></div>}
+      {isRenderingHub && (
+        <section className="case-layout rendering-hub" aria-labelledby="rendering-hub-heading">
+          <div className="archive-group-heading">
+            <span>01</span>
+            <div className="reading-surface">
+              <h2 id="rendering-hub-heading">{t("rendering.projects")}</h2>
+            </div>
+          </div>
+          <RenderingProjectGrid />
+        </section>
+      )}
       {items.some((item) => item.image || item.pages) && <ImageDialog item={dialogItem} onClose={closeImage} />}
       <nav className="case-navigation" aria-label={t("case.navigation")}>
         <div className="case-navigation-heading"><span>{t("case.continue")}</span><span>{meta.label.toUpperCase()}</span></div>

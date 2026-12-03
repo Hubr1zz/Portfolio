@@ -1,12 +1,13 @@
 import { readFile } from "node:fs/promises";
 import { flatProjects, getBoardItems, tabs } from "../app/portfolio-data.ts";
 import { sideProjects } from "../app/other-projects-data.ts";
+import { renderingProjects } from "../app/rendering-projects-data.ts";
 import { contentMessages, messages } from "../app/translations.ts";
 
-const translatableFields = new Set(["alt", "description", "details", "eyebrow", "imageAlt", "label", "language", "linkLabel", "summary", "text", "title", "year"]);
+const translatableFields = new Set(["alt", "description", "details", "eyebrow", "imageAlt", "label", "language", "linkLabel", "summary", "text", "title", "videoAlt", "year"]);
 const translatableArrays = new Set(["tags"]);
 const intentionalEnglish = new Set([
-  "3D Math", "Alive", "Ariadne", "Blender", "C#", "Card", "Cinemachine", "Cloudflare", "Codex", "Cursor", "DOTween", "EventSystem", "Fractal Shelter", "GitHub", "HLSL", "IInteractableTarget", "Interaction System", "Itch.io", "Obsidian", "Odin Serializer", "OpenSpec", "Outlaw’s Deadend", "PanelCamera", "Punch-in Rush", "React", "RefBox", "ScriptableObjects", "Shader Graph", "StoryPanel", "Top Hotpot", "UGUI", "UniTask", "Unity", "Unity 2022.3+", "Unity 6", "Unity Editor Tools", "UPM", "VR", "ZFramework", "vFavorites2", "vFolders2", "vHierarchy2", "vInspector2", "vTabs2", "zWorkFlow",
+  "3D Math", "Alive", "Ariadne", "Blender", "C#", "Card", "Cinemachine", "Cloudflare", "Codex", "Cursor", "DOTween", "EventSystem", "Fractal Shelter", "GitHub", "HLSL", "IInteractableTarget", "Interaction System", "Itch.io", "Obsidian", "Odin Serializer", "OpenSpec", "Outlaw’s Deadend", "PanelCamera", "Punch-in Rush", "React", "RefBox", "ScriptableObjects", "Shader Graph", "StoryPanel", "Top Hotpot", "UGUI", "UniTask", "Unity", "Unity 2022.3+", "Unity 6", "Unity URP", "Unity Editor Tools", "UPM", "VR", "ZFramework", "vFavorites2", "vFolders2", "vHierarchy2", "vInspector2", "vTabs2", "zWorkFlow",
 ]);
 
 const requiredContent = new Map();
@@ -37,6 +38,7 @@ function collect(value, path, field = "") {
 
 tabs.forEach((tab) => collect(tab, `tab.${tab.id}`));
 sideProjects.forEach((project) => collect(project, `project.${project.id}`));
+renderingProjects.forEach((project) => collect(project, `rendering.${project.id}`));
 flatProjects.forEach((project) => {
   collect(project, `project.${project.id}`);
   getBoardItems(project).forEach((item) => collect(item, `project.${project.id}.section.${item.id}`));
@@ -66,7 +68,7 @@ if (missingContent.length)
   errors.push(`Missing Chinese project content:\n${missingContent.map(([path, english]) => `  ${path}\n    ${english}`).join("\n")}`);
 
 const requiredPaths = new Set(requiredContent.keys());
-const staleContent = chineseContentKeys.filter((path) => (path.startsWith("project.") || path.startsWith("tab.")) && !requiredPaths.has(path));
+const staleContent = chineseContentKeys.filter((path) => (path.startsWith("project.") || path.startsWith("rendering.") || path.startsWith("tab.")) && !requiredPaths.has(path));
 if (staleContent.length)
   errors.push(`Stale project translation paths:\n  ${staleContent.join("\n  ")}`);
 
@@ -84,7 +86,7 @@ if (missingStaticPaths.length)
 if (staleStaticPaths.length)
   errors.push(`Stale diagram translation paths:\n  ${staleStaticPaths.join("\n  ")}`);
 
-const invalidPaths = chineseContentKeys.filter((path) => !/^(diagram|project|tab|visual)\.[a-z0-9.-]+$/i.test(path));
+const invalidPaths = chineseContentKeys.filter((path) => !/^(diagram|project|rendering|tab|visual)\.[a-z0-9.-]+$/i.test(path));
 if (invalidPaths.length)
   errors.push(`Invalid non-semantic translation keys:\n  ${invalidPaths.join("\n  ")}`);
 

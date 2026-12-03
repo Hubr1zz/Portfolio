@@ -16,6 +16,8 @@ export type Project = {
   attribution?: ProjectAttribution;
   articles?: { id: string; title: string; summary: string; href: string; language: string; status?: "draft" }[];
   image?: string;
+  // Chinese version of an image with baked-in text; same pixel size as `image`.
+  imageZh?: string;
   imageAlt?: string;
   imageWidth?: number;
   imageHeight?: number;
@@ -44,6 +46,12 @@ export type BoardItem = {
   imageHeight?: number;
   // Chinese version of an image with baked-in text; same pixel size as `image`.
   imageZh?: string;
+  // Short clips live in public/videos ("/videos/…"); long ones are absolute R2 URLs. See "Videos" in AGENTS.md.
+  video?: string;
+  videoPoster?: string;
+  videoAlt?: string;
+  videoWidth?: number;
+  videoHeight?: number;
   diagram?: DiagramId;
   visual?: boolean;
   pages?: GalleryImage[];
@@ -168,24 +176,19 @@ export const projects: Record<TabId, Project[]> = {
     {
       id: "rendering-studies",
       index: "06",
-      title: "Stylized Rendering Studies",
+      title: "Rendering Studies",
       eyebrow: "Real-time graphics",
-      year: "2023—24",
+      year: "2026",
       description:
-        "A series of shader studies spanning animated grass, wind-shaped sand, depth-based water edges, and world-space caustics.",
+        "Larger real-time rendering projects, each followed from a first pass to a finished look on its own page.",
       details:
-        "The grass combines authored geometry, baked normals, and vertex animation. The water reconstructs world position from the depth buffer to place caustics, while the sand study uses HLSL and particle-driven wind cues to pursue the visual rhythm of Journey.",
-      tags: ["Shader Graph", "HLSL", "Blender", "Depth Buffer"],
-      links: [
-        { label: "Technical case", href: "https://leonzhouziang.wixsite.com/leonzhou/technical-cases" },
-        { label: "GitHub profile", href: "https://github.com/Hubr1zz" },
-      ],
-      gallery: [
-        { src: "/images/tech-05.webp", alt: "Stylized animated grass in Unity", width: 726, height: 407 },
-        { src: "/images/tech-04.webp", alt: "Depth-based stylized water shader", width: 699, height: 374 },
-        { src: "/images/tech-06.webp", alt: "Warm stylized desert rendering study", width: 726, height: 407 },
-        { src: "/images/tech-01.webp", alt: "Grass geometry authored with Blender geometry nodes", width: 690, height: 424 },
-      ],
+        "Each study takes one effect through several versions and records every version on video. Smaller one-off shader experiments are collected under Other → Experimental effects.",
+      tags: ["HLSL", "Unity URP", "Pixel art"],
+      links: [{ label: "GitHub profile", href: "https://github.com/Hubr1zz" }],
+      image: "/images/marsh-water/v5.webp",
+      imageAlt: "Marsh water at 18:00 with sunlight glinting off the waves between reed banks",
+      imageWidth: 1920,
+      imageHeight: 1080,
       featured: true,
       tier: "study",
     },
@@ -366,10 +369,11 @@ export const projects: Record<TabId, Project[]> = {
         { label: "GitHub design document", href: "https://github.com/Hubr1zz/GameDesignVault" },
         { label: "Legacy Notion document", href: "https://www.notion.so/leonzhouziang/KDM-inspired-tactic-game-design-63affac2d3d843b5bad6e01835a1fba1?p=2a0ca75016908091a97ac2a359c6e375&pm=s" },
       ],
-      image: "/images/portfolio/tactics-website.webp",
-      imageAlt: "Hunting in Darkness website homepage: a skull crowned by a butterfly above the game title",
-      imageWidth: 1600,
-      imageHeight: 900,
+      image: "/images/portfolio/tactics-gameplay-overview.webp",
+      imageZh: "/images/portfolio/tactics-gameplay-overview-zh.webp",
+      imageAlt: "One-page overview of Hunting in Darkness: the player flow, campaign contents, the Settlement, Hunt, and Showdown loop with expected shares, flip-card combat, progression through flaws, open questions, and five reference images",
+      imageWidth: 2000,
+      imageHeight: 1125,
       featured: true,
     },
     {
@@ -1069,38 +1073,9 @@ export function getBoardItems(project: Project): BoardItem[] {
     ];
   }
 
-  if (project.id === "rendering-studies" && project.gallery) {
-    return [
-      {
-        id: "grass-source",
-        title: "Start with the silhouette and lighting target in Blender",
-        description: "Geometry Nodes establishes grass density, blade distribution, and the broad lawn silhouette before the effect is rebuilt for real-time use.",
-        details: "The study separates authoring questions from runtime questions. Procedural placement makes the source field easy to reshape, while baked normals soften lighting across individual blades so the field reads as one stylized surface rather than a collection of harsh flat cards.",
-        ...boardImage(project.gallery[3]),
-      },
-      {
-        id: "grass-runtime",
-        title: "Transfer the authored grass language into a real-time shader",
-        description: "The Unity version recreates the lighting response in Shader Graph and adds vertex animation so the static source becomes a moving gameplay surface.",
-        details: "Baked normal information preserves the unified lighting target, while vertex displacement supplies wind rhythm without moving individual GameObjects. The experiment treats the Blender field as a visual specification: the runtime shader is judged by whether it preserves silhouette, softness, and motion at interactive cost.",
-        ...boardImage(project.gallery[0]),
-      },
-      {
-        id: "water-depth",
-        title: "Use scene depth to anchor water edges and caustics",
-        description: "The water shader compares the surface with scene depth, reconstructs world position, and uses that spatial information to place shoreline treatment and projected light.",
-        details: "Because the effect is derived from the geometry behind the water, shallow edges and depth transitions respond to actual scene objects instead of a painted mask. Reconstructed world coordinates also drive the caustic noise, keeping the pattern stable in the world as the camera moves.",
-        ...boardImage(project.gallery[1]),
-      },
-      {
-        id: "desert-wind",
-        title: "Layer authored dunes, shader motion, and particles into one wind cue",
-        description: "The Journey-inspired desert separates three spatial scales: Blender shapes the broad terrain, HLSL animates the surface response, and particles reveal wind direction.",
-        details: "No single layer has to carry the entire effect. Large undulation gives composition and silhouette, vertex motion adds local movement, and sparse particles provide temporal rhythm that remains readable from a gameplay camera. Together they imply a moving atmosphere without simulating sand grains.",
-        ...boardImage(project.gallery[2]),
-      },
-    ];
-  }
+  // The hub page lists the studies in app/rendering-projects-data.ts instead of chapters.
+  if (project.id === "rendering-studies")
+    return [];
 
   if (project.gallery) return project.gallery.map((image, index) => ({ id: `image-${index}`, title: image.alt, description: image.alt, ...boardImage(image) }));
   if (project.image) return [{ id: "image-0", title: project.imageAlt ?? project.title, description: project.imageAlt ?? "", image: project.image, imageAlt: project.imageAlt ?? project.title, imageWidth: project.imageWidth, imageHeight: project.imageHeight }];

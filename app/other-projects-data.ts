@@ -34,4 +34,35 @@ export const sideProjects: SideProject[] = [
       { id: "viewer", kind: "image", src: "/images/other-projects/refbox-viewer.webp", label: "Viewer", alt: "RefBox full-size viewer with zoom level, fit and 1:1 controls, and arrows to step through the library" },
     ],
   },
+  {
+    id: "stylized-grass",
+    title: "Stylized Grass",
+    category: "effects",
+    tags: ["Blender", "Shader Graph"],
+    description: "A lawn authored with Blender Geometry Nodes and baked normals, then rebuilt in Unity Shader Graph with vertex animation for wind.",
+    media: [
+      { id: "runtime", kind: "image", src: "/images/tech-05.webp", label: "Unity runtime", alt: "Stylized animated grass in Unity" },
+      { id: "source", kind: "image", src: "/images/tech-01.webp", label: "Blender source", alt: "Grass geometry authored with Blender geometry nodes" },
+    ],
+  },
+  {
+    id: "depth-water",
+    title: "Depth-Based Water",
+    category: "effects",
+    tags: ["Shader Graph", "Depth Buffer"],
+    description: "A water shader that compares the surface with scene depth to shape the shoreline and reconstructs world position so caustics stay fixed in the world as the camera moves.",
+    media: [
+      { id: "water", kind: "image", src: "/images/tech-04.webp", label: "Water", alt: "Depth-based stylized water shader" },
+    ],
+  },
+  {
+    id: "desert-wind",
+    title: "Desert Wind",
+    category: "effects",
+    tags: ["HLSL", "Blender"],
+    description: "A Journey-inspired desert in three layers: Blender dunes for the silhouette, HLSL vertex motion on the surface, and sparse particles that show the wind.",
+    media: [
+      { id: "desert", kind: "image", src: "/images/tech-06.webp", label: "Desert", alt: "Warm stylized desert rendering study" },
+    ],
+  },
 ];

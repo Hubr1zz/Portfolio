@@ -1,0 +1,130 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import Image from "next/image";
+import { assetPath, InternalLink } from "./portfolio-links";
+import { BackLink, CaseBullets, categoryMeta, PortfolioShell } from "./portfolio";
+import { getProjectBySlug, type Project } from "./portfolio-data";
+import { getRenderingProject, type RenderingClip, type RenderingProject } from "./rendering-projects-data";
+import { useI18n } from "./i18n";
+
+function twoDigits(value: number) {
+  return String(value).padStart(2, "0");
+}
+
+function playUnlessReducedMotion(video: HTMLVideoElement | null) {
+  if (!video || window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+    return;
+  video.play().catch(() => {});
+}
+
+function RenderingVideo({ clip, videoRef }: { clip: RenderingClip; videoRef: RefObject<HTMLVideoElement | null> }) {
+  const { t } = useI18n();
+  return <video key={clip.src} ref={videoRef} src={assetPath(clip.src)} poster={assetPath(clip.poster)} width={clip.width} height={clip.height} muted playsInline controls preload="metadata" aria-label={clip.alt}><track kind="captions" /><a href={assetPath(clip.src)}>{t("rendering.openVideo")}</a></video>;
+}
+
+// A study page: the case header, the latest version as the hero clip, a version switcher, then the technical notes.
+function RenderingStudyContent({ study, hub }: { study: RenderingProject; hub: Project }) {
+  const { localizeProject, localizeRenderingProject, localizeTab, t } = useI18n();
+  const project = useMemo(() => localizeRenderingProject(study), [localizeRenderingProject, study]);
+  const hubTitle = localizeProject(hub).title;
+  const meta = localizeTab(categoryMeta("technical"));
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const heroRef = useRef<HTMLVideoElement>(null);
+  const versionRef = useRef<HTMLVideoElement>(null);
+  const playSelectedRef = useRef(false);
+  const selected = project.versions[selectedIndex];
+
+  useEffect(() => playUnlessReducedMotion(heroRef.current), []);
+
+  // Only a selection the visitor made starts the version clip; the first clip waits for the play button.
+  useEffect(() => {
+    if (!playSelectedRef.current)
+      return;
+    playSelectedRef.current = false;
+    playUnlessReducedMotion(versionRef.current);
+  }, [selectedIndex]);
+
+  function selectVersion(index: number) {
+    playSelectedRef.current = true;
+    setSelectedIndex(Math.min(project.versions.length - 1, Math.max(0, index)));
+  }
+
+  return (
+    <>
+      <header className="case-header">
+        <nav className="case-breadcrumb reading-surface" aria-label={t("case.breadcrumb")}>
+          <InternalLink href={meta.path}>{meta.label}</InternalLink>
+          <span aria-hidden="true">/</span>
+          <InternalLink href="/projects/rendering-studies">{hubTitle}</InternalLink>
+          <span aria-hidden="true">/</span>
+          <span>{project.title}</span>
+        </nav>
+        <div className="case-heading reading-surface">
+          <span className="section-index">{t("rendering.title").toUpperCase()} / {project.year}</span>
+          <h1>{project.title}</h1>
+        </div>
+        <span className="case-number" aria-hidden="true">{project.index}</span>
+        <p className="case-intro reading-surface">{project.description}</p>
+        <div className="case-facts reading-surface">
+          <ul className="tag-list" aria-label={project.title + " " + t("case.technologies")}>
+            {project.tags.map((tag) => <li key={tag}>{tag}</li>)}
+          </ul>
+        </div>
+        <p className="case-summary reading-surface">{project.details}</p>
+      </header>
+      <div className="case-layout">
+        <div className="case-section">
+          <div className="case-media"><RenderingVideo clip={project.cover} videoRef={heroRef} /></div>
+        </div>
+        <section className="case-section" id="chapter-iterations">
+          <header className="case-section-heading reading-surface">
+            <span>01</span>
+            <h2>{t("rendering.iterations")}</h2>
+          </header>
+          <div className="rendering-gallery-strip" aria-label={t("rendering.versions")}>
+            {project.versions.map((version, index) => <button key={version.id} type="button" aria-pressed={selectedIndex === index} onClick={() => selectVersion(index)}>
+              <Image src={assetPath(version.clip.poster)} alt="" width={240} height={135} sizes="120px" unoptimized />
+              <span className="reading-surface">{version.version} · {version.title}</span>
+            </button>)}
+          </div>
+          <div className="rendering-gallery-controls">
+            <button type="button" onClick={() => selectVersion(selectedIndex - 1)} disabled={selectedIndex === 0} aria-label={t("rendering.previousVersion")}>{t("gallery.previous")}</button>
+            <button type="button" onClick={() => selectVersion(selectedIndex + 1)} disabled={selectedIndex === project.versions.length - 1} aria-label={t("rendering.nextVersion")}>{t("gallery.next")}</button>
+          </div>
+          <div className="case-media"><RenderingVideo clip={selected.clip} videoRef={versionRef} /></div>
+          <div className="case-copy reading-surface">
+            <div className="article-card-meta"><span>{twoDigits(selectedIndex + 1)} / {twoDigits(project.versions.length)}</span><span>{selected.version}</span></div>
+            <p className="case-lead">{selected.description}</p>
+            <CaseBullets bullets={selected.bullets} />
+          </div>
+        </section>
+        <section className="case-section" id="chapter-notes">
+          <header className="case-section-heading reading-surface">
+            <span>02</span>
+            <h2>{t("rendering.notes")}</h2>
+          </header>
+          <div className="case-copy reading-surface">
+            <p className="case-lead">{t("rendering.notesLead")}</p>
+            <CaseBullets bullets={project.notes} />
+          </div>
+        </section>
+      </div>
+      <nav className="case-navigation" aria-label={t("case.navigation")}>
+        <div className="case-navigation-heading"><span>{t("case.continue")}</span><span>{meta.label.toUpperCase()}</span></div>
+        <div className="case-navigation-links">
+          <InternalLink href="/projects/rendering-studies"><span className="case-navigation-card"><small>{t("rendering.title").toUpperCase()}</small><strong>{t("rendering.back")}</strong><i aria-hidden="true">↗</i></span></InternalLink>
+          <BackLink category="technical" projectId="rendering-studies"><span className="case-navigation-card"><small>{t("case.returnArchive")}</small><strong>{t("case.backTo", { category: meta.label })}</strong><i aria-hidden="true">↗</i></span></BackLink>
+        </div>
+      </nav>
+    </>
+  );
+}
+
+export function RenderingStudyDetail({ projectId }: { projectId: string }) {
+  const study = getRenderingProject(projectId);
+  const hub = getProjectBySlug("rendering-studies");
+  if (!study || !hub)
+    throw new Error(`Rendering study "${projectId}" or the rendering-studies hub project is missing.`);
+  return <PortfolioShell page="technical"><RenderingStudyContent study={study} hub={hub} /></PortfolioShell>;
+}

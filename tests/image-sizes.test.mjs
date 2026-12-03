@@ -3,9 +3,14 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import ts from "typescript";
 
-const source = await readFile(new URL("../app/portfolio-data.ts", import.meta.url), "utf8");
-const output = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText;
-const { flatProjects, getBoardItems } = await import(`data:text/javascript;charset=utf-8,${encodeURIComponent(output)}`);
+async function importTs(path) {
+  const source = await readFile(new URL(path, import.meta.url), "utf8");
+  const output = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText;
+  return import(`data:text/javascript;charset=utf-8,${encodeURIComponent(output)}`);
+}
+
+const { flatProjects, getBoardItems } = await importTs("../app/portfolio-data.ts");
+const { renderingProjects } = await importTs("../app/rendering-projects-data.ts");
 
 // Canvas size from the WebP header: lossy (VP8), lossless (VP8L) or extended (VP8X).
 async function webpSize(src) {
@@ -37,4 +42,11 @@ test("every project image declares the pixel size of its WebP file", async () =>
   assert.ok(images.some((image) => image.where.includes(".section.")), "chapter images should be checked");
   for (const { where, src, size } of images)
     assert.deepEqual(size, await webpSize(src), `${where} (${src})`);
+});
+
+test("every rendering study poster declares the pixel size of its WebP file", async () => {
+  const clips = renderingProjects.flatMap((project) => [{ where: project.id + ".cover", clip: project.cover }, ...project.versions.map((version) => ({ where: project.id + ".versions." + version.id, clip: version.clip }))]);
+  assert.ok(clips.length > 0, "rendering study clips should be checked");
+  for (const { where, clip } of clips)
+    assert.deepEqual([clip.width, clip.height], await webpSize(clip.poster), `${where} (${clip.poster})`);
 });

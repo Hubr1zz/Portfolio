@@ -11,8 +11,9 @@ type I18nContextValue = {
   toggleLocale: () => void;
   t: (key: MessageKey, variables?: Variables) => string;
   content: (key: ContentKey) => string;
-  localizeProject: <T extends { id: string }>(project: T) => T;
-  localizeProjects: <T extends Record<string, { id: string }[]>>(projects: T) => T;
+  localizeProject: <T extends { id: string; imageZh?: string }>(project: T) => T;
+  localizeProjects: <T extends Record<string, { id: string; imageZh?: string }[]>>(projects: T) => T;
+  localizeRenderingProject: <T extends { id: string }>(project: T) => T;
   localizeTab: <T extends { id: string }>(tab: T) => T;
   localizeTabs: <T extends { id: string }[]>(tabs: T) => T;
   localizeBoardItems: <T extends { id: string; imageZh?: string }[]>(projectId: string, items: T) => T;
@@ -83,12 +84,13 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   const toggleLocale = useCallback(() => setLocale(locale === "en" ? "zh" : "en"), [locale, setLocale]);
   const t = useCallback((key: MessageKey, variables?: Variables) => interpolate(messages[locale][key], variables), [locale]);
   const content = useCallback((key: ContentKey) => contentMessages[locale][key], [locale]);
-  const localizeProject = useCallback(<T extends { id: string },>(project: T) => localizeValue(project, `project.${project.id}`, locale), [locale]);
-  const localizeProjects = useCallback(<T extends Record<string, { id: string }[]>,>(projectGroups: T) => Object.fromEntries(Object.entries(projectGroups).map(([group, groupProjects]) => [group, groupProjects.map((project) => localizeValue(project, `project.${project.id}`, locale))])) as T, [locale]);
+  const localizeProject = useCallback(<T extends { id: string; imageZh?: string },>(project: T) => localizeImage(localizeValue(project, `project.${project.id}`, locale), locale), [locale]);
+  const localizeRenderingProject = useCallback(<T extends { id: string },>(project: T) => localizeValue(project, `rendering.${project.id}`, locale), [locale]);
+  const localizeProjects = useCallback(<T extends Record<string, { id: string; imageZh?: string }[]>,>(projectGroups: T) => Object.fromEntries(Object.entries(projectGroups).map(([group, groupProjects]) => [group, groupProjects.map((project) => localizeImage(localizeValue(project, `project.${project.id}`, locale), locale))])) as T, [locale]);
   const localizeTab = useCallback(<T extends { id: string },>(tab: T) => localizeValue(tab, `tab.${tab.id}`, locale), [locale]);
   const localizeTabs = useCallback(<T extends { id: string }[],>(tabList: T) => tabList.map((tab) => localizeValue(tab, `tab.${tab.id}`, locale)) as T, [locale]);
   const localizeBoardItems = useCallback(<T extends { id: string; imageZh?: string }[],>(projectId: string, items: T) => items.map((item) => localizeImage(localizeValue(item, `project.${projectId}.section.${item.id}`, locale), locale)) as T, [locale]);
-  const contextValue = useMemo(() => ({ locale, setLocale, toggleLocale, t, content, localizeProject, localizeProjects, localizeTab, localizeTabs, localizeBoardItems }), [locale, setLocale, toggleLocale, t, content, localizeProject, localizeProjects, localizeTab, localizeTabs, localizeBoardItems]);
+  const contextValue = useMemo(() => ({ locale, setLocale, toggleLocale, t, content, localizeProject, localizeProjects, localizeRenderingProject, localizeTab, localizeTabs, localizeBoardItems }), [locale, setLocale, toggleLocale, t, content, localizeProject, localizeProjects, localizeRenderingProject, localizeTab, localizeTabs, localizeBoardItems]);
 
   return <I18nContext.Provider value={contextValue}>{children}</I18nContext.Provider>;
 }

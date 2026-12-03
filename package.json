@@ -13,8 +13,10 @@
     "steam:sync": "node scripts/sync-steam-library.mjs",
     "steam:import-screenshots": "node scripts/import-screenshot-library.mjs",
     "verify:pages": "node scripts/verify-pages-export.mjs",
+    "video:encode": "node scripts/encode-video.mjs",
+    "video:upload": "node scripts/upload-video.mjs",
     "start": "vinext start",
-    "test": "npm run build && node --test tests/rendered-html.test.mjs tests/steam-sync.test.mjs tests/steam-screenshot-import.test.mjs tests/contour-field.test.mjs tests/image-sizes.test.mjs",
+    "test": "npm run build && node --test tests/rendered-html.test.mjs tests/steam-sync.test.mjs tests/steam-screenshot-import.test.mjs tests/contour-field.test.mjs tests/image-sizes.test.mjs tests/videos.test.mjs",
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
     "i18n:check": "node --experimental-strip-types scripts/check-i18n.mjs",
     "db:generate": "drizzle-kit generate"

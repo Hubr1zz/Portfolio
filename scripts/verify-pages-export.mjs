@@ -17,6 +17,7 @@ const expectedRoutes = [
   "projects/editor-tools",
   "projects/procedural-motion",
   "projects/rendering-studies",
+  "projects/rendering-studies/marsh-water",
   "projects/fractal-shelter",
   "projects/ariadne",
   "projects/punch-in-rush",

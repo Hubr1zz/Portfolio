@@ -46,7 +46,7 @@ test("server-renders the redesigned portfolio home", async () => {
   assert.doesNotMatch(html, /PROFILE \/ NOTES|How I work/);
   assert.ok(html.indexOf('class="intro-action resume-action"') < html.indexOf('class="intro-action explore-action"'), "Resume should precede Explore");
   assert.match(html, /class="feature-cover"/);
-  assert.match(html, /tactics-website.webp/);
+  assert.match(html, /tactics-gameplay-overview\.webp/);
   assert.match(html, />Selected work</);
   assert.doesNotMatch(html, />Ideas, made tangible\.</);
   assert.doesNotMatch(html, /brand-mark[^>]*>LZ<\/span>/);
@@ -72,13 +72,26 @@ test("category pages contain overview cards and no reader chapters", async () =>
   }
 });
 
-test("technical archive renders rendering studies as a gallery section", async () => {
+test("technical archive lists rendering studies as their own group", async () => {
   const html = await htmlAt("/technical");
-  assert.ok(html.includes('<section id="project-rendering-studies"'), "rendering studies should be a section");
+  assert.ok(html.includes('id="project-rendering-studies"'), "rendering studies should be an archive group");
   assert.ok(!html.includes('<article id="project-rendering-studies"'), "rendering studies should not be a project card");
-  for (const title of ["Start with the silhouette and lighting target in Blender", "Transfer the authored grass language into a real-time shader", "Use scene depth to anchor water edges and caustics", "Layer authored dunes, shader motion, and particles into one wind cue"])
-    assert.ok(html.includes(title), `rendering gallery button: ${title}`);
-  assert.ok((html.match(/class="rendering-gallery-strip"/g) ?? []).length === 1, "rendering gallery should have one strip");
+  assert.match(html, />Rendering studies<\/h2>/);
+  assert.ok(html.includes("Pixel Marsh Water"), "the marsh water study should be listed");
+  assert.match(html, /href="\/projects\/rendering-studies\/marsh-water\/?"/);
+});
+
+test("rendering studies hub lists the studies and each study has its own page", async () => {
+  const hub = await htmlAt("/projects/rendering-studies");
+  assert.ok(hub.includes("Pixel Marsh Water"), "hub should list the marsh water study");
+  assert.match(hub, /href="\/projects\/rendering-studies\/marsh-water\/?"/);
+
+  const html = await htmlAt("/projects/rendering-studies/marsh-water");
+  assert.match(html, /<title>Pixel Marsh Water — Leon Zhou<\/title>/i);
+  for (const title of ["Opaque base", "Depth and clarity", "Glints and reflections", "Duckweed and water lilies", "Wave-driven specular highlights"])
+    assert.ok(html.includes(title), `version: ${title}`);
+  assert.ok(html.includes("/videos/marsh-water/v1.mp4"), "the first version should be selected");
+  assert.ok(html.includes("Technical notes"), "the notes section should render");
 });
 
 test("the tactical design document keeps the GitHub vault link on its case page", async () => {
@@ -217,6 +230,8 @@ test("other routes render the games library and side-project gallery", async () 
   assert.match(projects, /RefBox/);
   assert.match(projects, /refbox-library\.webp/);
   assert.match(projects, /Experimental effects/);
+  for (const title of ["Stylized Grass", "Depth-Based Water", "Desert Wind"])
+    assert.ok(projects.includes(title), `experimental effect: ${title}`);
   assert.doesNotMatch(projects, /<video\b/);
   assert.doesNotMatch(other, /01 \/ PLAY HISTORY/);
   assert.doesNotMatch(projects, /02 \/ WORKBENCH/);

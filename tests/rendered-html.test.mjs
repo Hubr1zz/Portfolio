@@ -117,11 +117,12 @@ test("direct project routes render full case studies", async () => {
   assert.match(html, /<title>zWorkFlow — Leon Zhou<\/title>/i);
   assert.match(html, /class="case-header/);
   assert.match(html, /class="case-summary/);
-  for (const id of ["system-bridge", "design-intake", "governed-lifecycle", "shared-context", "workbench-evidence"])
+  for (const id of ["version-one", "version-one-lessons", "rebuild", "project-knowledge", "workbench-rework", "current-problems"])
     assert.ok(html.includes(`id="chapter-${id}"`), `zWorkFlow chapter: ${id}`);
-  assert.match(html, /AI workflow that bridges and manages game design documents and game projects/);
+  assert.match(html, /A workbench for building games with AI agents/);
   assert.match(html, /href="https:\/\/github\.com\/Hubr1zz\/zWorkFlow"/);
-  assert.doesNotMatch(html, /Enlarge image:/);
+  assert.match(html, /href="https:\/\/github\.com\/Hubr1zz\/ZWorkFlow-App"/);
+  assert.match(html, /Enlarge image:/);
 });
 
 test("ActionChainWeaver explains the execution model rather than presenting a quick-start tutorial", async () => {

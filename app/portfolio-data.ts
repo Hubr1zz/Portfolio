@@ -28,7 +28,7 @@ export type Project = {
   // Other tabs that also list this project, each with the card index it takes there; the case page keeps the home category.
   listedIn?: Partial<Record<TabId, string>>;
 };
-export type DiagramId = "workflow-bridge" | "workflow-lifecycle" | "workflow-knowledge" | "workflow-governance" | "interaction-routing" | "interaction-state" | "interaction-context" | "workflow-overview" | "editor-overview" | "editor-navigation" | "editor-inspector" | "editor-scene" | "locomotion-search" | "locomotion-gait" | "vault-map" | "vault-loop" | "vault-structure" | "vault-ai-flow" | "action-chain-overview" | "action-chain-lifecycle" | "action-chain-composite" | "action-chain-reactors" | "action-chain-insertion";
+export type DiagramId = "workflow-knowledge" | "interaction-routing" | "interaction-state" | "interaction-context" | "workflow-overview" | "editor-overview" | "editor-navigation" | "editor-inspector" | "editor-scene" | "locomotion-search" | "locomotion-gait" | "vault-map" | "vault-loop" | "vault-structure" | "vault-ai-flow" | "action-chain-overview" | "action-chain-lifecycle" | "action-chain-composite" | "action-chain-reactors" | "action-chain-insertion";
 export type BoardItem = {
   id: string;
   title: string;
@@ -90,11 +90,14 @@ export const projects: Record<TabId, Project[]> = {
       eyebrow: "AI-assisted game production",
       year: "2026",
       description:
-        "An AI workflow that bridges and manages game design documents and game projects, keeping design decisions, implementation plans, and code evidence connected.",
+        "A workbench for building games with AI agents that keeps design intent, project knowledge, and code connected, so a request is checked against what the game already does before any code is written.",
       details:
-        "The system coordinates multiple AI coding tools around one source of truth, keeps design intent separate from implementation, and exposes dependency graphs, blockers, and change history through a Unity-based workbench.",
-      tags: ["Unity", "OpenSpec", "Tooling", "Bilingual"],
-      links: [{ label: "GitHub repository", href: "https://github.com/Hubr1zz/zWorkFlow" }],
+        "The first version was a Unity Editor workbench over OpenSpec records. It has since been rebuilt as a standalone desktop app that learns the project from its code, runs agent sessions itself, and asks people only to approve proposals and settle conflicts. The app is still in development.",
+      tags: ["Unity", "Rust", "Tooling", "AI Agents"],
+      links: [
+        { label: "Version 1 on GitHub", href: "https://github.com/Hubr1zz/zWorkFlow" },
+        { label: "Current app on GitHub", href: "https://github.com/Hubr1zz/ZWorkFlow-App" },
+      ],
       visual: "workflow",
       featured: true,
       tier: "release",
@@ -461,46 +464,66 @@ export function getBoardItems(project: Project): BoardItem[] {
   if (project.id === "zworkflow") {
     return [
       {
-        id: "system-bridge",
-        title: "One workflow between design documents and the game project",
-        description: "In one sentence: zWorkFlow is an AI coordination layer that keeps design intent, implementation plans, and code evidence connected instead of letting each tool build its own version of the project.",
-        details: "Design documents remain the creative source, the game repository remains the implementation source, and OpenSpec records the reviewed contract between them. The workflow does not replace Codex, Claude Code, Cursor, or Unity; it gives those tools shared project memory, explicit approval gates, and a common view of what is proposed, implemented, blocked, or stale.",
-        diagram: "workflow-bridge",
+        id: "version-one",
+        title: "Version 1: a workbench inside the Unity Editor",
+        description: "The first version was a Unity Editor window over OpenSpec records: design documents became Draft Changes, a person approved them, and AI agents implemented, synced, and archived them.",
+        details: "Codex, Claude Code, Cursor, and other AI coding tools shared the same Skills and records through thin adapters. The workbench listed Specs and Changes, drew their dependencies as a graph, catalogued the project's plugins and systems, and marked every code reference as valid, modified, or missing, so an approval rested on the current files rather than on what an agent remembered.",
+        image: "/images/portfolio/zworkflow-v1-spec-evidence.webp",
+        imageAlt: "The version 1 Unity workbench: the Spec list beside one Spec's code evidence, with each reference marked as modified or valid",
+        imageWidth: 1600,
+        imageHeight: 985,
         sources: [{ label: "Workflow overview", href: "https://github.com/Hubr1zz/zWorkFlow/blob/main/WORKFLOW_OVERVIEW.md" }],
       },
       {
-        id: "design-intake",
-        title: "Turning a design document into reviewable work",
-        description: "A design import reads the relevant documents and nearby code, then separates a broad idea into modules that can be understood, approved, and verified independently.",
-        details: "Each module becomes a Draft Change containing its goal, rule deltas, dependencies, gaps, review questions, and expected tasks. Existing records are reused instead of duplicated, ordinary utilities stay out of the graph unless they define a shared contract, and the original design document is never silently rewritten during intake.",
-        diagram: "workflow-lifecycle",
+        id: "version-one-lessons",
+        title: "What a real project showed about version 1",
+        description: "On a real game project the records fell behind the code: most Changes stayed drafts after their tasks were done, none was ever synced or archived, and most code evidence no longer matched its files.",
+        details: "The lifecycle asked a person to review more than anyone would, so agents ended up writing Specs after the code instead of before it. The relationship graph, readable with a handful of nodes, became a pile of overlapping cards once the project had dozens of Specs. The lesson was to rebuild instead of patching: hide the process from the user and let the tool keep its own records up to date.",
+        image: "/images/portfolio/zworkflow-v1-relationship-graph.webp",
+        imageAlt: "The version 1 relationship graph on a real project: dozens of Spec and Change cards overlapping into an unreadable cluster",
+        imageWidth: 1600,
+        imageHeight: 985,
       },
       {
-        id: "governed-lifecycle",
-        title: "Approval, implementation, sync, and archive stay separate",
-        description: "The lifecycle deliberately prevents an AI implementation from becoming the project specification merely because code was written.",
-        details: "A person first promotes a Draft into an approved Change. Apply modifies code and records validation inside that Change, while sync later performs a three-way comparison between the Change baseline, the current formal Spec, and its delta. Only completed and synchronized work can be archived, preserving the proposal, decisions, implementation evidence, and final contract as one traceable history.",
-        diagram: "workflow-governance",
+        id: "rebuild",
+        title: "Version 2: a standalone app, rebuilt from scratch",
+        description: "zWorkFlow is now a desktop app for developers who build games by talking to AI agents: describe a change, approve a short proposal, and let the app keep the project's knowledge current.",
+        details: "The app is built with Tauri, Rust, and React. Its interface, a command-line tool, and an MCP server share one set of backend services, so an agent works through exactly the operations a person sees. Claude Code and Codex sessions run inside the app, and the old Unity workbench was reduced to a toolbar button that opens it. A request now takes five steps: describe it in one place, read a proposal that names conflicts and missing information, approve it, let an agent implement it, and the result is recorded automatically for later work. The first release targets Unity projects on Windows.",
+        diagram: "workflow-overview",
       },
       {
-        id: "shared-context",
-        title: "Many AI tools, one project context",
-        description: "Codex, Claude Code, Cursor, Copilot, Gemini CLI, Windsurf, and Kimi share the same Skills, OpenSpec records, project facts, and code evidence.",
-        details: "Tool-specific folders contain only thin adapters rather than copied workflows. A task therefore keeps the same domain rules and project state when another team member or AI tool continues it, while member preferences remain separate from team rules and do not overwrite the project contract.",
+        id: "project-knowledge",
+        title: "Knowledge built from code; people step in at proposals and conflicts",
+        description: "Instead of asking people to review every record, the app analyses an existing project on its own and stops only when a request collides with what it has recorded.",
+        bullets: [
+          { title: "Automatic intake", text: "Connecting a project reads its code into design records and engineering facts marked as unconfirmed; they still take part in every conflict check." },
+          { title: "Confirmation on contact", text: "A record is confirmed only when a change touches it, so the review effort grows with the change rather than with the size of the project." },
+          { title: "Conflicts always stop", text: "Whatever the approval setting, a change that contradicts a recorded rule pauses with the code and the record side by side, including a one-click answer that the record is wrong and the code is right." },
+          { title: "Large requests are split", text: "A broad request is broken into smaller changes on a canvas, where each one waits for the changes it depends on." },
+        ],
         diagram: "workflow-knowledge",
       },
       {
-        id: "workbench-evidence",
-        title: "The Workbench makes project state inspectable",
-        description: "The Unity Workbench turns workflow files into an operational view of imports, Specs, Changes, dependencies, blockers, translations, and implementation evidence.",
+        id: "workbench-rework",
+        title: "In development: a workbench built around the conversation",
+        description: "The current rework puts the conversation with the agent in the middle of the screen and turns the canvas into a view of every agent session, grouped by game module.",
         bullets: [
-          { title: "Relationship graph", text: "System, Feature, and Change nodes expose dependencies, pending deltas, active implementation, and blocking paths instead of hiding them in separate documents." },
-          { title: "Evidence status", text: "Code references are marked valid, modified, missing, or stale so approval and implementation are based on current files rather than remembered claims." },
-          { title: "Engineering capabilities", text: "Plugins, reusable Architecture, and project Systems are catalogued with evidence and constraints; locked Architecture requires confirmation before an agent changes it." },
-          { title: "Bilingual display", text: "One authoritative Spec keeps stable IDs, while block-level hashes prevent stale translations from being shown after the source changes." },
+          { title: "Three columns", text: "Modules and sessions on the left, the conversation in the centre with its input at the bottom, and Documents, Parameters, and Assets tabs on the right. This replaces a sidebar of six sections and more than a dozen pages." },
+          { title: "Agent canvas", text: "Each module groups its Changes as cards; colours show which sessions are running, waiting for an answer, queued, or finished, and lines show prerequisites and blockers." },
+          { title: "Rules apart from values", text: "Design records state rules and refer to tuning parameters by name. Changing a value creates no Change and no proposal, and constraints between parameters are checked whenever a value changes." },
+          { title: "Undo by turn", text: "Every agent turn will leave a checkpoint, so the last turn, or everything after a chosen turn, can be rolled back." },
         ],
-        layout: "features",
-        diagram: "workflow-governance",
+      },
+      {
+        id: "current-problems",
+        title: "Current problems and where the design is heading",
+        description: "Tests on a real project show the new direction works, but four problems are shaping the next round of changes.",
+        bullets: [
+          { title: "Records that say too much", text: "Records built from code sometimes state a broader rule than the code supports, which can raise false conflicts. Doubts now have to stay in the record's open questions, and every conflict carries its evidence so a wrong record costs one click." },
+          { title: "The cost of finding everything", text: "A relationship graph did not help agents find more of the systems a request touches, and keeping the full scope raised token use. Agents now read through the code index and write each record once; saving tokens is a working rule rather than a selling point." },
+          { title: "Too many questions", text: "A single request could raise several questions and leave assumptions to confirm. Intake and planning now ask only what would change the design." },
+          { title: "One writer at a time", text: "Only one session could write code at a time. Sessions predicted not to touch the same files will write in parallel behind file leases, while compiling and testing still run one at a time." },
+        ],
       },
     ];
   }

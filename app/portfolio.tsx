@@ -183,25 +183,13 @@ function breakableIdentifier(label: string) {
 
 function FlowDiagram({ id }: { id: DiagramId }) {
   const { content } = useI18n();
-  if (id === "workflow-bridge") {
-    return (
-      <div className="flow-diagram workflow-bridge" aria-label={content("diagram.workflowBridge.aria")}>
-        <span className="flow-kicker">{content("diagram.workflowBridge.label")}</span>
-        <div className="workflow-bridge-source"><small>{content("diagram.workflowBridge.intent")}</small><b>{content("diagram.workflowBridge.designDocuments")}</b></div>
-        <i>→</i><div className="workflow-bridge-core"><small>{content("diagram.workflowBridge.reviewedContract")}</small><strong>OpenSpec</strong><span>{content("diagram.shared.workbench")}</span></div><i>→</i>
-        <div className="workflow-bridge-source"><small>{content("diagram.workflowBridge.evidence")}</small><b>{content("diagram.workflowBridge.gameProject")}</b></div>
-        <p>{content("diagram.workflowBridge.description")}</p>
-      </div>
-    );
-  }
-
   if (id === "workflow-overview") {
     return (
       <div className="flow-diagram flow-overview" aria-label={content("diagram.workflowOverview.aria")}>
         <span className="flow-kicker">{content("diagram.workflowOverview.label")}</span>
         <span className="flow-workbench">{content("diagram.shared.workbench")}</span>
-        <div className="flow-overview-steps"><b>{content("diagram.workflowOverview.designDocuments")}</b><b>{content("diagram.workflowOverview.draftModules")}</b><b>{content("diagram.workflowOverview.reviewApprove")}</b><b>{content("diagram.workflowOverview.implementVerify")}</b><b>{content("diagram.workflowOverview.syncArchive")}</b></div>
-        <div className="flow-context-rail"><span>{content("diagram.shared.projectSkills")}</span><span>OpenSpec</span><span>{content("diagram.workflowOverview.codeEvidence")}</span></div>
+        <div className="flow-overview-steps"><b>{content("diagram.workflowOverview.describe")}</b><b>{content("diagram.workflowOverview.propose")}</b><b>{content("diagram.workflowOverview.approve")}</b><b>{content("diagram.workflowOverview.implement")}</b><b>{content("diagram.workflowOverview.record")}</b></div>
+        <div className="flow-context-rail"><span>{content("diagram.workflowOverview.projectKnowledge")}</span><span>{content("diagram.workflowOverview.codeIndex")}</span><span>{content("diagram.workflowOverview.agentSessions")}</span></div>
       </div>
     );
   }
@@ -358,36 +346,15 @@ function FlowDiagram({ id }: { id: DiagramId }) {
     );
   }
 
-  if (id === "workflow-lifecycle") {
-    return (
-      <div className="flow-diagram flow-lifecycle" aria-label={content("diagram.workflowLifecycle.aria")}>
-        <span className="flow-kicker">{content("diagram.workflowLifecycle.label")}</span>
-        <div className="flow-chain"><b>{content("visual.workflow.designDocs")}</b><i>→</i><b>{content("visual.workflow.draftChange")}</b><i>→</i><b>{content("visual.workflow.review")}</b><i>→</i><b>{content("diagram.workflowLifecycle.approve")}</b><i>→</i><b>{content("diagram.workflowLifecycle.apply")}</b><i>→</i><b>{content("diagram.workflowLifecycle.syncArchive")}</b></div>
-        <p>{content("diagram.workflowLifecycle.description")}</p>
-      </div>
-    );
-  }
-
-  if (id === "workflow-governance") {
-    return (
-      <div className="flow-diagram workflow-governance" aria-label={content("diagram.workflowGovernance.aria")}>
-        <span className="flow-kicker">{content("diagram.workflowGovernance.label")}</span>
-        <div className="governance-main"><b>{content("diagram.workflowGovernance.draft")}</b><i>→</i><b>{content("diagram.workflowGovernance.approve")}</b><i>→</i><b>{content("diagram.workflowGovernance.change")}</b><i>→</i><b>{content("diagram.workflowGovernance.apply")}</b><i>→</i><b>{content("diagram.workflowGovernance.sync")}</b><i>→</i><b>{content("diagram.workflowGovernance.archive")}</b></div>
-        <div className="governance-rails"><span>{content("diagram.workflowGovernance.codeEvidence")}</span><span>{content("diagram.workflowGovernance.specContract")}</span></div>
-        <p>{content("diagram.workflowGovernance.description")}</p>
-      </div>
-    );
-  }
-
   if (id === "workflow-knowledge") {
     return (
       <div className="flow-diagram flow-network" aria-label={content("diagram.workflowKnowledge.aria")}>
         <span className="flow-kicker">{content("diagram.workflowKnowledge.label")}</span>
-        <div className="flow-inputs"><b>OpenSpec</b><b>{content("diagram.shared.projectSkills")}</b><b>{content("diagram.workflowKnowledge.codeIndex")}</b></div>
+        <div className="flow-inputs"><b>{content("diagram.workflowKnowledge.gameCode")}</b><b>{content("diagram.workflowKnowledge.designDocuments")}</b><b>{content("diagram.workflowKnowledge.conversations")}</b></div>
         <i className="flow-line" />
-        <div className="flow-hub"><span>{content("diagram.workflowKnowledge.oneSource")}</span><strong>{content("diagram.shared.workbench")}</strong></div>
+        <div className="flow-hub"><span>{content("diagram.workflowKnowledge.builtAutomatically")}</span><strong>{content("diagram.workflowKnowledge.records")}</strong></div>
         <i className="flow-line" />
-        <div className="flow-outputs"><b>Codex</b><b>Claude</b><b>{content("diagram.workflowKnowledge.cursorTools")}</b></div>
+        <div className="flow-outputs"><b>{content("diagram.workflowKnowledge.conflictCheck")}</b><b>{content("diagram.workflowKnowledge.proposal")}</b><b>{content("diagram.workflowKnowledge.agentContext")}</b></div>
       </div>
     );
   }

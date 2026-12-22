@@ -35,6 +35,18 @@ export const sideProjects: SideProject[] = [
     ],
   },
   {
+    id: "holdem-trainer",
+    title: "Hold’em Trainer",
+    category: "apps",
+    tags: ["JavaScript", "Node.js"],
+    description: "A local Texas Hold’em trainer: 13 drill modules generated from real deals, tables against AI opponents in eight styles, and a review that scores every decision by estimated EV.",
+    media: [
+      { id: "table", kind: "image", src: "/images/other-projects/holdem-trainer-table.webp", label: "Table", alt: "Hold’em Trainer table on the flop, with eight seats around the felt, the player's ace-queen at the bottom, and pot odds, required equity, and SPR beside the fold, call, and raise buttons" },
+      { id: "drill", kind: "image", src: "/images/other-projects/holdem-trainer-drill.webp", label: "Drill", alt: "A pot-odds drill on counting outs, showing the cards, the wrong answer marked, and an explanation that lists all 15 outs" },
+      { id: "review", kind: "image", src: "/images/other-projects/holdem-trainer-review.webp", label: "Review", alt: "Hand review of a flop bet comparing the estimated EV of checking and four bet sizes, with the opponents' likely holdings below" },
+    ],
+  },
+  {
     id: "comfy-style-lora",
     title: "Concept Art Style LoRA",
     category: "tools",

@@ -7,7 +7,7 @@ import { contentMessages, messages } from "../app/translations.ts";
 const translatableFields = new Set(["alt", "description", "details", "eyebrow", "imageAlt", "label", "language", "linkLabel", "summary", "text", "title", "videoAlt", "year"]);
 const translatableArrays = new Set(["tags"]);
 const intentionalEnglish = new Set([
-  "3D Math", "Alive", "Ariadne", "Blender", "C#", "Card", "Cinemachine", "Cloudflare", "Codex", "ComfyUI", "Cursor", "DOTween", "EventSystem", "Fractal Shelter", "GitHub", "HLSL", "IInteractableTarget", "Interaction System", "Itch.io", "LoRA", "Obsidian", "Odin Serializer", "OpenSpec", "Outlaw’s Deadend", "PanelCamera", "Punch-in Rush", "React", "RefBox", "Rust", "ScriptableObjects", "Shader Graph", "StoryPanel", "Top Hotpot", "UGUI", "UniTask", "Unity", "Unity 2022.3+", "Unity 6", "Unity URP", "Unity Editor Tools", "UPM", "VR", "ZFramework", "vFavorites2", "vFolders2", "vHierarchy2", "vInspector2", "vTabs2", "zWorkFlow",
+  "3D Math", "Alive", "Ariadne", "Blender", "C#", "Card", "Cinemachine", "Cloudflare", "Codex", "ComfyUI", "Cursor", "DOTween", "EventSystem", "Fractal Shelter", "GitHub", "HLSL", "IInteractableTarget", "Interaction System", "Itch.io", "JavaScript", "Node.js", "LoRA", "Obsidian", "Odin Serializer", "OpenSpec", "Outlaw’s Deadend", "PanelCamera", "Punch-in Rush", "React", "RefBox", "Rust", "ScriptableObjects", "Shader Graph", "StoryPanel", "Top Hotpot", "UGUI", "UniTask", "Unity", "Unity 2022.3+", "Unity 6", "Unity URP", "Unity Editor Tools", "UPM", "VR", "ZFramework", "vFavorites2", "vFolders2", "vHierarchy2", "vInspector2", "vTabs2", "zWorkFlow",
 ]);
 
 const requiredContent = new Map();

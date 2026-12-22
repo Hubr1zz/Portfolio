@@ -6,7 +6,8 @@ import { usePathname } from "next/navigation";
 import { assetPath, InternalLink } from "./portfolio-links";
 import { MarginContours } from "./presentation-extras";
 import { getBoardItems, getTabProjects, projects, tabs, type BoardItem, type DiagramId, type PageId, type Project, type TabId } from "./portfolio-data";
-import { renderingProjects, type RenderingProject } from "./rendering-projects-data";
+import { renderingProjects, renderingSketches, type RenderingProject } from "./rendering-projects-data";
+import { SideProjectCard } from "./side-project-card";
 import { useI18n } from "./i18n";
 
 export type { PageId } from "./portfolio-data";
@@ -658,6 +659,23 @@ function RenderingProjectGrid() {
   return <div className="project-grid">{renderingProjects.map((project) => <RenderingProjectPreview key={project.id} project={project} />)}</div>;
 }
 
+// One-off experiments without pages, kept under Rendering Studies after the full studies.
+function RenderingSketches() {
+  const { localizeRenderingProject, t } = useI18n();
+  return (
+    <div className="rendering-sketches">
+      <div className="archive-group-heading rendering-sketches-heading">
+        <span aria-hidden="true" />
+        <div className="reading-surface">
+          <h3>{t("rendering.sketches")}</h3>
+          <p>{t("rendering.sketchesDescription")}</p>
+        </div>
+      </div>
+      <div className="side-project-grid">{renderingSketches.map((sketch) => <SideProjectCard key={sketch.id} project={localizeRenderingProject(sketch)} />)}</div>
+    </div>
+  );
+}
+
 function archiveGroupCopy(page: TabId, t: ReturnType<typeof useI18n>["t"]) {
   if (page === "design")
     return { title: t("archive.designTitle"), description: t("archive.designDescription") };
@@ -722,6 +740,7 @@ function ArchivePage({ page }: { page: TabId }) {
                 </div>
               </div>
               <RenderingProjectGrid />
+              <RenderingSketches />
             </section>
           </>
         ) : (
@@ -879,12 +898,12 @@ function CaseSections({ items, articles, project, onExpand }: { items: BoardItem
   );
 }
 
-function CaseContents({ entries, onSelect }: { entries: TocEntry[]; onSelect: (id: string) => void }) {
+export function CaseContents({ entries, onSelect }: { entries: TocEntry[]; onSelect?: (id: string) => void }) {
   const { t } = useI18n();
   return (
     <nav className="case-contents reading-surface" aria-label={t("case.sections")}>
       <p>{t("case.inProject")}</p>
-      <ol>{entries.map((entry, index) => <li key={entry.id}><a href={chapterHref(entry.id)} onClick={() => onSelect(entry.id)}><span>{chapterNumber(index)}</span>{entry.title}</a></li>)}</ol>
+      <ol>{entries.map((entry, index) => <li key={entry.id}><a href={chapterHref(entry.id)} onClick={() => onSelect?.(entry.id)}><span>{chapterNumber(index)}</span>{entry.title}</a></li>)}</ol>
     </nav>
   );
 }
@@ -1014,6 +1033,7 @@ function ProjectDetailContent({ project, category }: { project: Project & { cate
             </div>
           </div>
           <RenderingProjectGrid />
+          <RenderingSketches />
         </section>
       )}
       {items.some((item) => item.image || item.pages) && <ImageDialog item={dialogItem} onClose={closeImage} />}

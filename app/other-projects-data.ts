@@ -1,12 +1,12 @@
 export const sideProjectCategories = [
   { id: "all", label: "sideProjects.category.all" },
-  { id: "effects", label: "sideProjects.category.effects" },
   { id: "tools", label: "sideProjects.category.tools" },
   { id: "apps", label: "sideProjects.category.apps" },
 ] as const;
 
 export type SideProjectCategory = typeof sideProjectCategories[number]["id"];
-export type SideProjectMedia = { id: string; kind: "image" | "video"; src: string; label: string; alt: string; poster?: string };
+// A "compare" item layers `before` over `src` with a draggable divider.
+export type SideProjectMedia = { id: string; src: string; label: string; alt: string } & ({ kind: "image" } | { kind: "video"; poster?: string } | { kind: "compare"; before: string });
 export type SideProject = { id: string; title: string; category: Exclude<SideProjectCategory, "all">; description: string; tags: string[]; media: [SideProjectMedia, ...SideProjectMedia[]] };
 
 export const sideProjects: SideProject[] = [
@@ -35,34 +35,15 @@ export const sideProjects: SideProject[] = [
     ],
   },
   {
-    id: "stylized-grass",
-    title: "Stylized Grass",
-    category: "effects",
-    tags: ["Blender", "Shader Graph"],
-    description: "A lawn authored with Blender Geometry Nodes and baked normals, then rebuilt in Unity Shader Graph with vertex animation for wind.",
+    id: "comfy-style-lora",
+    title: "Concept Art Style LoRA",
+    category: "tools",
+    tags: ["ComfyUI", "LoRA"],
+    description: "A ComfyUI pipeline that keeps one painting language across subjects. I trained a style LoRA for Flux3 Klein, which only began to learn once its training timesteps were shifted to match inference, then built a two-pass workflow from official nodes that turns a grey-block sketch into a finished concept in about 10 seconds. Trained on published reference paintings for personal study only, not for commercial use.",
     media: [
-      { id: "runtime", kind: "image", src: "/images/tech-05.webp", label: "Unity runtime", alt: "Stylized animated grass in Unity" },
-      { id: "source", kind: "image", src: "/images/tech-01.webp", label: "Blender source", alt: "Grass geometry authored with Blender geometry nodes" },
-    ],
-  },
-  {
-    id: "depth-water",
-    title: "Depth-Based Water",
-    category: "effects",
-    tags: ["Shader Graph", "Depth Buffer"],
-    description: "A water shader that compares the surface with scene depth to shape the shoreline and reconstructs world position so caustics stay fixed in the world as the camera moves.",
-    media: [
-      { id: "water", kind: "image", src: "/images/tech-04.webp", label: "Water", alt: "Depth-based stylized water shader" },
-    ],
-  },
-  {
-    id: "desert-wind",
-    title: "Desert Wind",
-    category: "effects",
-    tags: ["HLSL", "Blender"],
-    description: "A Journey-inspired desert in three layers: Blender dunes for the silhouette, HLSL vertex motion on the surface, and sparse particles that show the wind.",
-    media: [
-      { id: "desert", kind: "image", src: "/images/tech-06.webp", label: "Desert", alt: "Warm stylized desert rendering study" },
+      { id: "sketch", kind: "compare", src: "/images/other-projects/comfy-style-lora-bridge-result.webp", before: "/images/other-projects/comfy-style-lora-bridge-sketch.webp", label: "Sketch → concept", alt: "The grey-block sketch of a bridge between two cliffs layered over the painted concept generated from it, with the piers and cliff edges in the same places" },
+      { id: "line-sketch", kind: "compare", src: "/images/other-projects/comfy-style-lora-tower-result.webp", before: "/images/other-projects/comfy-style-lora-tower-sketch.webp", label: "Line sketch", alt: "A rough line sketch of a tower on a sea cliff layered over the painted concept of a ruined round tower generated from it, with the horizon at the same height" },
+      { id: "training", kind: "image", src: "/images/other-projects/comfy-style-lora-training.webp", label: "Training", alt: "Training previews of a ruined clock tower, an ice-field station and a dragon-bone bridge made with the same prompts: photoreal renders at step 0 on the top row, painted concepts at step 4000 on the bottom row" },
     ],
   },
 ];

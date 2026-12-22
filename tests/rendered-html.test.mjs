@@ -79,6 +79,9 @@ test("technical archive lists rendering studies as their own group", async () =>
   assert.match(html, />Rendering studies<\/h2>/);
   assert.ok(html.includes("Pixel Marsh Water"), "the marsh water study should be listed");
   assert.match(html, /href="\/projects\/rendering-studies\/marsh-water\/?"/);
+  assert.match(html, /href="\/projects\/rendering-studies\/grass-field\/?"/);
+  for (const title of ["Smaller experiments", "Stylized Grass", "Depth-Based Water", "Desert Wind"])
+    assert.ok(html.includes(title), `rendering experiment: ${title}`);
 });
 
 test("rendering studies hub lists the studies and each study has its own page", async () => {
@@ -92,6 +95,20 @@ test("rendering studies hub lists the studies and each study has its own page", 
     assert.ok(html.includes(title), `version: ${title}`);
   assert.ok(html.includes("/videos/marsh-water/v1.mp4"), "the first version should be selected");
   assert.ok(html.includes("Technical notes"), "the notes section should render");
+});
+
+test("the grass field study breaks the effect down chapter by chapter", async () => {
+  const hub = await htmlAt("/projects/rendering-studies");
+  assert.match(hub, /href="\/projects\/rendering-studies\/grass-field\/?"/);
+
+  const html = await htmlAt("/projects/rendering-studies/grass-field");
+  assert.match(html, /<title>Wind-Swept Grass Field — Leon Zhou<\/title>/i);
+  for (const id of ["pipeline", "distance", "blade-arc", "gusts", "palette", "slope-shadow", "sun-reach", "dots", "gold", "glow"]) {
+    assert.ok(html.includes(`id="chapter-${id}"`), `grass chapter: ${id}`);
+    assert.ok(html.includes(`href="#chapter-${id}"`), `grass chapter index: ${id}`);
+  }
+  assert.ok(html.includes("/videos/grass-field/gusts.mp4"), "the gust chapter should open on its clip");
+  assert.doesNotMatch(html, /Technical notes|Five versions, one pond/);
 });
 
 test("the tactical design document keeps the GitHub vault link on its case page", async () => {
@@ -230,9 +247,10 @@ test("other routes render the games library and side-project gallery", async () 
   assert.match(projects, /unity-market-watch-profiler\.webp/);
   assert.match(projects, /RefBox/);
   assert.match(projects, /refbox-library\.webp/);
-  assert.match(projects, /Experimental effects/);
-  for (const title of ["Stylized Grass", "Depth-Based Water", "Desert Wind"])
-    assert.ok(projects.includes(title), `experimental effect: ${title}`);
+  assert.match(other, /Market Watch, Undercover/, "Other should open on its projects tab");
+  assert.ok(other.indexOf("/other/projects") < other.indexOf("/other/games"), "Other Projects should be the first tab");
+  for (const title of ["Experimental effects", "Stylized Grass", "Depth-Based Water", "Desert Wind"])
+    assert.ok(!projects.includes(title), `rendering experiment left in Other: ${title}`);
   assert.doesNotMatch(projects, /<video\b/);
   assert.doesNotMatch(other, /01 \/ PLAY HISTORY/);
   assert.doesNotMatch(projects, /02 \/ WORKBENCH/);

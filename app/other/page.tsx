@@ -7,5 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function OtherPage() {
-  return <OtherContent section="games" />;
+  return <OtherContent section="projects" />;
 }

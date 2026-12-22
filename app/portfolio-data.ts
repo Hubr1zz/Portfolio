@@ -183,9 +183,9 @@ export const projects: Record<TabId, Project[]> = {
       eyebrow: "Real-time graphics",
       year: "2026",
       description:
-        "Larger real-time rendering projects, each followed from a first pass to a finished look on its own page.",
+        "Larger real-time rendering projects, each with its own page: followed through its versions, or taken apart effect by effect.",
       details:
-        "Each study takes one effect through several versions and records every version on video. Smaller one-off shader experiments are collected under Other → Experimental effects.",
+        "A study either follows one effect through several versions on video, or breaks it down with pictures of the same view before and after each step. Smaller one-off shader experiments are collected below the studies.",
       tags: ["HLSL", "Unity URP", "Pixel art"],
       links: [{ label: "GitHub profile", href: "https://github.com/Hubr1zz" }],
       image: "/images/marsh-water/v5.webp",

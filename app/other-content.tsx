@@ -1,11 +1,12 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { PortfolioShell } from "./portfolio";
 import { assetPath, InternalLink } from "./portfolio-links";
 import { useI18n } from "./i18n";
-import { sideProjectCategories, sideProjects, type SideProject, type SideProjectCategory } from "./other-projects-data";
+import { sideProjectCategories, sideProjects, type SideProjectCategory } from "./other-projects-data";
+import { SideProjectCard } from "./side-project-card";
 
 type OtherSection = "games" | "projects";
 type LibraryScope = "primary" | "family";
@@ -158,7 +159,7 @@ function GamesLibrary() {
   return (
     <section className="games-library" aria-labelledby="games-library-heading">
       <div className="library-heading">
-        <div><div className="numbered-heading"><span className="section-index">01</span><h2 id="games-library-heading">{t("other.games")}</h2></div><p>{library.source === "screenshots" ? t("library.snapshotDescription") : t("library.description")}</p></div>
+        <div><div className="numbered-heading"><span className="section-index">02</span><h2 id="games-library-heading">{t("other.games")}</h2></div><p>{library.source === "screenshots" ? t("library.snapshotDescription") : t("library.description")}</p></div>
         <div className="library-meta"><span>{library.source === "screenshots" ? t("library.snapshot") : t("library.gamesCount", { count: filteredGames.length })}</span>{updatedAt && <span>{t("library.updated", { date: updatedAt })}</span>}</div>
       </div>
       <div className="library-controls" aria-label={t("library.controls")}>
@@ -178,7 +179,7 @@ function GamesLibrary() {
 
 function LibraryEmpty({ isSynced }: { isSynced: boolean }) {
   const { t } = useI18n();
-  return <section className="library-empty" aria-labelledby="library-empty-heading"><div className="empty-spines" aria-hidden="true"><i /><i /><i /><i /></div><div><div className="numbered-heading"><span className="section-index">01</span><h2 id="library-empty-heading">{isSynced ? t("library.noPlayed") : t("library.comingSoon")}</h2></div><p>{isSynced ? t("library.noPlayedDescription") : t("library.preparing")}</p></div></section>;
+  return <section className="library-empty" aria-labelledby="library-empty-heading"><div className="empty-spines" aria-hidden="true"><i /><i /><i /><i /></div><div><div className="numbered-heading"><span className="section-index">02</span><h2 id="library-empty-heading">{isSynced ? t("library.noPlayed") : t("library.comingSoon")}</h2></div><p>{isSynced ? t("library.noPlayedDescription") : t("library.preparing")}</p></div></section>;
 }
 
 function OtherHeader({ section }: { section: OtherSection }) {
@@ -191,49 +192,10 @@ function OtherHeader({ section }: { section: OtherSection }) {
         <svg className="other-header-field" viewBox="0 0 520 250" aria-hidden="true" focusable="false"><path d="M24 232H504" /><path d="M60 232V82h26v150M90 232V112h18v120M112 232V62h30v170M146 232V97h22v135M246 232V72h28v160M278 232V107h20v125M302 232V92h34v140M470 232V122h24v110" /><path d="M356 232V214h92v18M364 214V196h76v18M112 92h30M112 100h30M302 120h34" /><path className="other-header-field-major" d="M176 232L222 88h22L198 232" /></svg>
       </header>
       <nav className="other-tabs" aria-label={t("other.sections")}>
-        <InternalLink href="/other/games" aria-current={section === "games" ? "page" : undefined}><span>01</span><strong>{t("other.games")}</strong><span aria-hidden="true">↗</span></InternalLink>
-        <InternalLink href="/other/projects" aria-current={section === "projects" ? "page" : undefined}><span>02</span><strong>{t("other.projects")}</strong><span aria-hidden="true">↗</span></InternalLink>
+        <InternalLink href="/other/projects" aria-current={section === "projects" ? "page" : undefined}><span>01</span><strong>{t("other.projects")}</strong><span aria-hidden="true">↗</span></InternalLink>
+        <InternalLink href="/other/games" aria-current={section === "games" ? "page" : undefined}><span>02</span><strong>{t("other.games")}</strong><span aria-hidden="true">↗</span></InternalLink>
       </nav>
     </>
-  );
-}
-
-function SideProjectCard({ project }: { project: SideProject }) {
-  const { t } = useI18n();
-  const cardRef = useRef<HTMLElement>(null);
-  const [activeMedia, setActiveMedia] = useState(0);
-  const [videoError, setVideoError] = useState(false);
-  const media = project.media[activeMedia];
-
-  useEffect(() => {
-    const card = cardRef.current;
-    if (!card || window.matchMedia("(prefers-reduced-motion: reduce)").matches)
-      return;
-    const observer = new IntersectionObserver((entries) => {
-      if (!entries.some((entry) => entry.isIntersecting))
-        return;
-      card.dataset.entered = "true";
-      observer.disconnect();
-    }, { threshold: 0.12 });
-    observer.observe(card);
-    return () => observer.disconnect();
-  }, []);
-
-  return (
-    <article className="side-project-card" ref={cardRef} aria-labelledby={project.id + "-title"}>
-      <div className="side-project-media" id={project.id + "-media"}>
-        {media.kind === "video" ? <video key={media.src} src={assetPath(media.src)} poster={media.poster ? assetPath(media.poster) : undefined} controls playsInline preload="none" aria-label={media.alt} onError={() => setVideoError(true)}><track kind="captions" /><a href={assetPath(media.src)}>{t("sideProjects.openVideo")}</a></video> : <a href={assetPath(media.src)} target="_blank" rel="noreferrer" aria-label={t("sideProjects.openImage", { label: media.label })}><img src={assetPath(media.src)} alt={media.alt} width={1537} height={804} loading="lazy" decoding="async" /></a>}
-      </div>
-      <div className="side-project-media-controls" role="group" aria-label={t("sideProjects.media", { title: project.title })}>
-        {project.media.map((item, index) => <button key={item.src} type="button" aria-pressed={activeMedia === index} aria-controls={project.id + "-media"} onClick={() => { setActiveMedia(index); setVideoError(false); }}><span aria-hidden="true">{item.kind === "video" ? "▷" : String(index + 1).padStart(2, "0")}</span>{item.label}</button>)}
-      </div>
-      {videoError && <p className="side-project-video-error" role="alert">{t("sideProjects.videoError")} <a href={assetPath(media.src)} target="_blank" rel="noreferrer">{t("sideProjects.openVideo")} ↗</a></p>}
-      <div className="side-project-copy reading-surface">
-        <span className="side-project-category">{t(`sideProjects.category.${project.category}`)}{project.tags.map((tag) => <span key={tag}> / {tag}</span>)}</span>
-        <h3 id={project.id + "-title"}>{project.title}</h3>
-        <p>{project.description}</p>
-      </div>
-    </article>
   );
 }
 
@@ -244,7 +206,7 @@ function SideProjectsGallery() {
 
   return (
     <section className="side-projects" aria-labelledby="side-projects-heading">
-      <div className="side-projects-heading"><div className="numbered-heading"><span className="section-index">02</span><h2 id="side-projects-heading">{t("other.projects")}</h2></div><p>{t("sideProjects.description")}</p></div>
+      <div className="side-projects-heading"><div className="numbered-heading"><span className="section-index">01</span><h2 id="side-projects-heading">{t("other.projects")}</h2></div><p>{t("sideProjects.description")}</p></div>
       <div className="side-project-filters" role="group" aria-label={t("sideProjects.filters")}>
         {sideProjectCategories.map((item) => <button type="button" key={item.id} aria-pressed={category === item.id} aria-controls="side-project-gallery" onClick={() => setCategory(item.id)}>{t(item.label)}<span>{sideProjects.filter((project) => item.id === "all" || project.category === item.id).length}</span></button>)}
       </div>

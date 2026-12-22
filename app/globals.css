@@ -421,6 +421,13 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--signal); outlin
 .side-project-card[data-entered="true"] { animation: sideProjectEnter 650ms cubic-bezier(.22, 1, .36, 1) both; }
 .side-project-media { aspect-ratio: 1537 / 804; overflow: hidden; background: #202120; border-bottom: 1px solid var(--line); }
 .side-project-media > a, .side-project-media img, .side-project-media video { width: 100%; height: 100%; display: block; object-fit: contain; }
+.compare-media { position: relative; width: 100%; height: 100%; cursor: ew-resize; touch-action: pan-y; user-select: none; }
+.compare-media img { position: absolute; inset: 0; }
+.compare-media .compare-before { clip-path: inset(0 calc(100% - var(--split)) 0 0); }
+.compare-divider { position: absolute; top: 0; bottom: 0; left: var(--split); width: 2px; margin-left: -1px; background: var(--signal-light); pointer-events: none; }
+.compare-divider span { position: absolute; top: 50%; left: 50%; width: 32px; height: 32px; display: grid; place-items: center; transform: translate(-50%, -50%); background: var(--signal); color: var(--paper); font: 14px/1 var(--font-mono); }
+.compare-media input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
+.compare-media:has(input:focus-visible) .compare-divider span { outline: 2px solid var(--paper); outline-offset: 2px; }
 .side-project-media-controls { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--line); }
 .side-project-media-controls button { min-height: 44px; padding: 10px 12px; display: inline-flex; align-items: center; gap: 8px; background: transparent; color: var(--muted); cursor: pointer; font: 11px/1.4 var(--font-mono); border-bottom: 2px solid transparent; }
 .side-project-media-controls button > span { color: var(--signal); }
@@ -870,6 +877,11 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--signal); outlin
 .archive-group-heading > span { font-size: 12px; }
 .archive-group-heading h2 { font-size: clamp(32px, 4vw, 42px); }
 .archive-group-heading p { max-width: 65ch; }
+/* One-off rendering experiments: a lighter sub-heading on the group's own columns, then the Other-page card grid. */
+.rendering-sketches { margin-top: 64px; }
+.archive-group-heading.rendering-sketches-heading { padding-top: 22px; border-top: 1px solid var(--line-strong); }
+.rendering-sketches-heading h3 { margin: 0; color: var(--ink); font-size: 28px; font-weight: 600; line-height: 1.15; letter-spacing: -.035em; }
+.rendering-sketches .side-project-grid { margin-top: 32px; }
 .page-technical .project-preview-link { background: color-mix(in srgb, var(--surface) 88%, transparent); }
 .page-technical .project-preview { border-top-color: var(--line); }
 .source-credit { max-width: 100%; margin-top: 30px; padding: 18px 20px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; border-left: 3px solid var(--signal-light); background: color-mix(in srgb, var(--signal-soft) 48%, transparent); }
@@ -1092,7 +1104,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--signal); outlin
 }
 .project-grid, .side-project-grid, .game-grid { column-gap: 24px; }
 /* Line breaking, after Pretext's layout ideas but done natively since all copy is static: headings balance their lines; paragraphs avoid a last line of one word or one Chinese character. */
-:is(.case-heading h1, .case-section-heading h2, .featured-card h3, .project-preview h2, .archive-header h1, .archive-group-heading h2, .other-header h1, .side-project-copy h3, .site-footer h2, .discipline-link h3, .case-bullets strong) { text-wrap: balance; }
+:is(.case-heading h1, .case-section-heading h2, .featured-card h3, .project-preview h2, .archive-header h1, .archive-group-heading h2, .rendering-sketches-heading h3, .other-header h1, .side-project-copy h3, .site-footer h2, .discipline-link h3, .case-bullets strong) { text-wrap: balance; }
 :is(.intro-summary, .profile-lead, .profile-copy p, .library-heading p, .side-projects-heading p, .feature-description, .preview-description, .case-intro, .case-summary, .case-copy p, .case-bullets p, .archive-header > p, .side-project-copy p, .discipline-link p) { text-wrap: pretty; }
 :root:lang(zh) :is(.intro-summary, .profile-copy p, .feature-description, .preview-description, .case-copy p, .case-summary, .case-bullets p, .side-project-copy p) { line-height: 1.85; }
 

@@ -1,13 +1,13 @@
 import { readFile } from "node:fs/promises";
 import { flatProjects, getBoardItems, tabs } from "../app/portfolio-data.ts";
 import { sideProjects } from "../app/other-projects-data.ts";
-import { renderingProjects } from "../app/rendering-projects-data.ts";
+import { renderingProjects, renderingSketches } from "../app/rendering-projects-data.ts";
 import { contentMessages, messages } from "../app/translations.ts";
 
 const translatableFields = new Set(["alt", "description", "details", "eyebrow", "imageAlt", "label", "language", "linkLabel", "summary", "text", "title", "videoAlt", "year"]);
 const translatableArrays = new Set(["tags"]);
 const intentionalEnglish = new Set([
-  "3D Math", "Alive", "Ariadne", "Blender", "C#", "Card", "Cinemachine", "Cloudflare", "Codex", "Cursor", "DOTween", "EventSystem", "Fractal Shelter", "GitHub", "HLSL", "IInteractableTarget", "Interaction System", "Itch.io", "Obsidian", "Odin Serializer", "OpenSpec", "Outlaw’s Deadend", "PanelCamera", "Punch-in Rush", "React", "RefBox", "Rust", "ScriptableObjects", "Shader Graph", "StoryPanel", "Top Hotpot", "UGUI", "UniTask", "Unity", "Unity 2022.3+", "Unity 6", "Unity URP", "Unity Editor Tools", "UPM", "VR", "ZFramework", "vFavorites2", "vFolders2", "vHierarchy2", "vInspector2", "vTabs2", "zWorkFlow",
+  "3D Math", "Alive", "Ariadne", "Blender", "C#", "Card", "Cinemachine", "Cloudflare", "Codex", "ComfyUI", "Cursor", "DOTween", "EventSystem", "Fractal Shelter", "GitHub", "HLSL", "IInteractableTarget", "Interaction System", "Itch.io", "LoRA", "Obsidian", "Odin Serializer", "OpenSpec", "Outlaw’s Deadend", "PanelCamera", "Punch-in Rush", "React", "RefBox", "Rust", "ScriptableObjects", "Shader Graph", "StoryPanel", "Top Hotpot", "UGUI", "UniTask", "Unity", "Unity 2022.3+", "Unity 6", "Unity URP", "Unity Editor Tools", "UPM", "VR", "ZFramework", "vFavorites2", "vFolders2", "vHierarchy2", "vInspector2", "vTabs2", "zWorkFlow",
 ]);
 
 const requiredContent = new Map();
@@ -39,6 +39,7 @@ function collect(value, path, field = "") {
 tabs.forEach((tab) => collect(tab, `tab.${tab.id}`));
 sideProjects.forEach((project) => collect(project, `project.${project.id}`));
 renderingProjects.forEach((project) => collect(project, `rendering.${project.id}`));
+renderingSketches.forEach((sketch) => collect(sketch, `rendering.${sketch.id}`));
 flatProjects.forEach((project) => {
   collect(project, `project.${project.id}`);
   getBoardItems(project).forEach((item) => collect(item, `project.${project.id}.section.${item.id}`));

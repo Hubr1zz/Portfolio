@@ -13,7 +13,7 @@ async function importTs(path) {
 
 const { flatProjects, getBoardItems } = await importTs("../app/portfolio-data.ts");
 const { sideProjects } = await importTs("../app/other-projects-data.ts");
-const { renderingProjects } = await importTs("../app/rendering-projects-data.ts");
+const { renderingProjects, renderingSketches } = await importTs("../app/rendering-projects-data.ts");
 
 const publicUrl = (src) => new URL("../public" + src, import.meta.url);
 
@@ -33,8 +33,8 @@ async function topLevelBoxes(src) {
 
 const chapterVideos = flatProjects.flatMap((project) => getBoardItems(project).filter((item) => item.video).map((item) => ({ ...item, where: `${project.id}.section.${item.id}` })));
 // Rendering study clips use the RenderingClip shape; map them onto the chapter field names so both are checked alike.
-const renderingVideos = renderingProjects.flatMap((project) => [{ id: "cover", clip: project.cover }, ...project.versions].map(({ id, clip }) => ({ video: clip.src, videoPoster: clip.poster, videoAlt: clip.alt, videoWidth: clip.width, videoHeight: clip.height, where: `${project.id}.${id}` })));
-const sideVideos = sideProjects.flatMap((project) => project.media.filter((media) => media.kind === "video").map((media) => ({ video: media.src, where: `${project.id}.media.${media.id}` })));
+const renderingVideos = renderingProjects.flatMap((project) => [{ id: "cover", clip: project.cover }, ...(project.versions ?? []), ...(project.chapters ?? []).flatMap((chapter) => chapter.states.filter((state) => state.clip))].map(({ id, clip }) => ({ video: clip.src, videoPoster: clip.poster, videoAlt: clip.alt, videoWidth: clip.width, videoHeight: clip.height, where: `${project.id}.${id}` })));
+const sideVideos = [...sideProjects, ...renderingSketches].flatMap((project) => project.media.filter((media) => media.kind === "video").map((media) => ({ video: media.src, where: `${project.id}.media.${media.id}` })));
 
 test("chapter and rendering study videos declare a poster, alt text and size", () => {
   assert.ok(renderingVideos.length > 0, "rendering study clips should be checked");

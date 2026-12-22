@@ -45,8 +45,21 @@ test("every project image declares the pixel size of its WebP file", async () =>
 });
 
 test("every rendering study poster declares the pixel size of its WebP file", async () => {
-  const clips = renderingProjects.flatMap((project) => [{ where: project.id + ".cover", clip: project.cover }, ...project.versions.map((version) => ({ where: project.id + ".versions." + version.id, clip: version.clip }))]);
+  const clips = renderingProjects.flatMap((project) => [{ where: project.id + ".cover", clip: project.cover }, ...(project.versions ?? []).map((version) => ({ where: project.id + ".versions." + version.id, clip: version.clip })), ...(project.chapters ?? []).flatMap((chapter) => chapter.states.filter((state) => state.clip).map((state) => ({ where: `${project.id}.chapters.${chapter.id}.${state.id}`, clip: state.clip })))]);
   assert.ok(clips.length > 0, "rendering study clips should be checked");
   for (const { where, clip } of clips)
     assert.deepEqual([clip.width, clip.height], await webpSize(clip.poster), `${where} (${clip.poster})`);
+});
+
+test("every rendering study chapter shows a figure per state and declares its images' pixel size", async () => {
+  const chapters = renderingProjects.flatMap((project) => (project.chapters ?? []).map((chapter) => ({ ...chapter, where: `${project.id}.chapters.${chapter.id}` })));
+  assert.ok(chapters.length > 0, "rendering study chapters should be checked");
+  for (const { where, initialState, states } of chapters) {
+    assert.ok(states.some((state) => state.id === initialState), `${where}: initialState "${initialState}" is not one of its states`);
+    for (const { id, image, clip } of states) {
+      assert.ok(Boolean(image) !== Boolean(clip), `${where}.${id} needs either an image or a clip`);
+      if (image)
+        assert.deepEqual([image.width, image.height], await webpSize(image.src), `${where}.${id} (${image.src})`);
+    }
+  }
 });

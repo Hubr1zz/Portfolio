@@ -739,6 +739,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--signal); outlin
 .rendering-gallery-controls { margin-top: 24px; display: flex; justify-content: flex-end; gap: 8px; }
 .rendering-gallery-controls button { min-height: 44px; padding: 10px 14px; border: 1px solid var(--line-strong); background: transparent; color: var(--signal); cursor: pointer; font: 12px/1.3 var(--font-mono); letter-spacing: .05em; text-transform: uppercase; }
 .rendering-gallery-controls button:disabled { color: var(--muted); cursor: not-allowed; opacity: .55; }
+.rendering-gallery-controls button[aria-pressed="true"] { border-color: var(--signal); background: var(--signal-soft); color: var(--ink); }
+.rendering-video-controls { margin-top: 0; padding: 8px; }
 .rendering-gallery-strip { min-width: 0; margin-top: 12px; padding-bottom: 4px; display: flex; gap: 8px; overflow-x: auto; }
 .rendering-gallery-strip button { width: 180px; flex: 0 0 180px; padding: 0 0 10px; display: grid; gap: 8px; background: transparent; border-bottom: 2px solid transparent; color: var(--muted); cursor: pointer; text-align: left; }
 .rendering-gallery-strip button[aria-pressed="true"] { border-color: var(--signal); color: var(--signal); }

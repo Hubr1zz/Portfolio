@@ -1,6 +1,7 @@
 import type { SideProject } from "./other-projects-data";
 
-export type RenderingClip = { src: string; poster: string; width: number; height: number; alt: string };
+// `slowRate` adds a slow-motion button that plays the clip at this rate; record at 30 fps ÷ rate or more so it stays smooth.
+export type RenderingClip = { src: string; poster: string; width: number; height: number; alt: string; slowRate?: number };
 // `version` ("v1", "v2", …) is a label, not copy, so it is deliberately not a translatable field name.
 export type RenderingVersion = { id: string; version: string; title: string; description: string; bullets: { title: string; text: string }[]; clip: RenderingClip };
 export type RenderingNote = { id: string; title: string; text: string };
@@ -21,6 +22,14 @@ function grassImage(name: string, alt: string): RenderingImage {
 
 function grassClip(name: string, alt: string): RenderingClip {
   return { src: `/videos/grass-field/${name}.mp4`, poster: `/images/grass-field/${name}.webp`, width: 1600, height: 900, alt };
+}
+
+function inkImage(name: string, alt: string): RenderingImage {
+  return { src: `/images/ink-speed-lines/${name}.webp`, width: 1600, height: 900, alt };
+}
+
+function inkClip(name: string, slowRate: number, alt: string): RenderingClip {
+  return { src: `/videos/ink-speed-lines/${name}.mp4`, poster: `/images/ink-speed-lines/${name}.webp`, width: 1600, height: 900, alt, slowRate };
 }
 
 export const renderingProjects: RenderingProject[] = [
@@ -286,6 +295,123 @@ export const renderingProjects: RenderingProject[] = [
           { id: "bloom", label: "URP Bloom, as in the scene", image: grassImage("gold-glint-1", "Gold blades with a faint halo from the built-in Bloom") },
           { id: "cards", label: "Tip cards", image: grassImage("glow-cards", "The same blades with a round spot of light on each tip") },
           { id: "masked", label: "Masked Bloom", image: grassImage("glow-masked-bloom", "The same blades with a strong golden glow along their whole length") },
+        ],
+      },
+    ],
+  },
+  {
+    id: "ink-speed-lines",
+    index: "03",
+    title: "Ink Speed Lines",
+    eyebrow: "Comic-style post-processing in Unity URP",
+    year: "2026",
+    description: "Above a set speed, a rendered forest turns into an ink drawing made only of pen lines. They follow the light and the motion of the image, and give way to colour again as the camera slows down.",
+    details: "The effect is post-processing on the camera, so objects in the scene need no setup; only the ground is marked, to keep it from leaving trails. Unless a chapter says otherwise, its pictures share one camera position and one moment, travelling forward at 7.9 m/s. The clips can be slowed down to follow the change.",
+    tags: ["HLSL", "Unity URP", "Motion vectors", "Post-processing"],
+    cover: inkClip("cover", 0.5, "A camera ride through an autumn forest: the coloured image turns into black ink lines as it speeds up and returns to colour as it slows down"),
+    chapters: [
+      {
+        id: "tone",
+        title: "The light decides the density",
+        description: "Speed lines pasted over an image ignore what is underneath. Here the finished picture tells every line whether it belongs there.",
+        details: "After lighting, shadows, fog, Bloom and lens flare are done, the image is reduced to one darkness value per pixel. The darkness sets how much of the paper should be covered with ink, and the coverage sets how many lines are drawn there. Apart from the trails in chapter 03, nothing else affects the density.",
+        bullets: [
+          { title: "Overlap is counted in", text: "Lines placed at random overlap, so covering 95% of the paper takes about three full layers of ink. The number of lines follows −ln(1 − coverage)." },
+          { title: "Blank paper is light", text: "The rays around the sun and the sunlit patches on the ground are not drawn. They are places too bright for any line." },
+          { title: "Drawn in bundles", text: "Lines come in bundles that share direction, length and bend, like a hand hatching one patch after another." },
+          { title: "About the comparison", text: "The first picture shows the image exactly as the lines read it, with the star-shaped flare explained in the last chapter." },
+        ],
+        initialState: "drawing",
+        states: [
+          { id: "scene", label: "Rendered image", image: inkImage("scene", "Autumn forest in colour with a sharp white star around the low sun") },
+          { id: "tone", label: "Tone the lines read", image: inkImage("tone", "The same view in grey, showing how dark each spot should become") },
+          { id: "drawing", label: "Drawing", image: inkImage("drawing", "The same view drawn with black lines radiating from the direction of travel, leaving white rays around the sun") },
+        ],
+      },
+      {
+        id: "ink",
+        title: "Only ink, never paper",
+        description: "An earlier version kept a paper-coloured gap around every line. It read as black shapes with white outlines cut into them, not as a drawing.",
+        details: "Now the shader never draws paper. Dark areas are many lines crossing over each other, and the white between them is simply where no line landed. Solid ink is kept for what a pen would fill in: trunks and branches.",
+        bullets: [
+          { title: "Solid ink has a speed limit", text: "Shapes moving faster than about 1,000 pixels per second across a 1080p image lose their fill and break up into lines, so near trees dissolve while far ones stay whole." },
+          { title: "Tapered tips", text: "Every line narrows towards both ends, which keeps the pen width even and still lets the edges of a dark area fray." },
+          { title: "Some lines overrun", text: "In fast areas, about one line in ten may run past the dark area it started in, so shapes do not end along a clean edge." },
+        ],
+        initialState: "both",
+        states: [
+          { id: "solid", label: "Solid ink only", image: inkImage("solid-only", "Only trunks, branches and a few dark leaves in solid black on blank paper") },
+          { id: "lines", label: "Lines only", image: inkImage("lines-only", "The forest drawn with lines alone, with trunks that look loose and broken") },
+          { id: "both", label: "Both together", image: inkImage("drawing", "The finished drawing with solid trunks inside a field of lines") },
+        ],
+      },
+      {
+        id: "motion",
+        title: "Lines turn with the motion",
+        description: "A fixed set of radial lines looks the same on a near tree and on the horizon. Real motion does not: near things rush past while far ones hardly move.",
+        details: "Motion vectors give every pixel its own direction and speed. Fast areas are drawn along the motion, slow ones with short lines along the form, and in between the two are mixed. A line is about as long as the distance its spot travels in 0.2 seconds, between 65 and 200 pixels at 1080p.",
+        bullets: [
+          { title: "Gaps between leaves", text: "The sky behind a tree has no motion of its own and would leave stray cross lines. Each spot therefore takes the motion of the nearest surface around it." },
+          { title: "Independent of frame rate", text: "Motion is converted to pixels per second with the duration of the current frame, so a stutter does not stretch the lines." },
+          { title: "Independent of resolution", text: "All sizes are given in pixels at 1080p and scale with the image height." },
+          { title: "Trails behind objects", text: "Everything but the ground also pulls lines out behind its trailing outline, exactly along its motion. The faster it crosses the screen, the longer they get, up to 320 pixels at 1080p." },
+          { title: "About the comparison", text: "The drawing normally starts at 5 m/s. For the first two pictures it was switched on by hand." },
+        ],
+        initialState: "fast",
+        states: [
+          { id: "still", label: "Standing still", image: inkImage("speed-still", "The forest drawn with short lines that follow trunks, leaves and ground") },
+          { id: "slow", label: "2 m/s", image: inkImage("speed-slow", "The foreground breaks into streaks while the distance still follows the form") },
+          { id: "fast", label: "7.9 m/s", image: inkImage("drawing", "Long lines radiating from the direction of travel, with only distant trees keeping their form") },
+        ],
+      },
+      {
+        id: "distance",
+        title: "Distance thins the pen",
+        description: "With one pen for everything, far trees are as black as near ones and the forest collapses into a flat pattern.",
+        details: "Lines keep their full strength up to 8 m from the camera. From there they become thinner and paler, down to half the width and half the ink at 60 m.",
+        bullets: [
+          { title: "Two separate controls", text: "Width and ink strength fade on their own, and both distances are set on the material." },
+          { title: "Tone still leads", text: "Distance changes the pen, not the plan: where lines go is still decided by the light." },
+          { title: "About the comparison", text: "Both pictures are crops of the same frame at twice the size." },
+        ],
+        initialState: "faded",
+        states: [
+          { id: "same", label: "Same pen everywhere", image: inkImage("distance-off", "Enlarged distant trees drawn as dark and thick as near ones") },
+          { id: "faded", label: "Thinner and paler far away", image: inkImage("distance-on", "The same crop with finer grey lines on the distant trees") },
+        ],
+      },
+      {
+        id: "transition",
+        title: "Colour gives way at speed",
+        description: "A cross-fade between colour and drawing shows two half-visible images on top of each other. The change should look like the speed is causing it.",
+        details: "Past 5 m/s the drawing closes in from the corners towards the point the camera is heading for. Ink lines arrive first, on top of the coloured image, and the paper follows behind them. Slowing down plays it in reverse, from the centre outwards.",
+        bullets: [
+          { title: "Slow it down", text: "The change takes 0.6 seconds in and 0.8 seconds out. These two clips are recorded at 120 frames per second, so they stay smooth at a quarter of the speed." },
+          { title: "Two thresholds", text: "The drawing starts above 5 m/s and ends below 3.5 m/s, so it does not flicker when the speed hovers around one value." },
+          { title: "A wider view", text: "The field of view grows from 78° to 84° together with the ink and shrinks back with it." },
+          { title: "Free when unused", text: "Below the threshold the pass is not queued at all." },
+        ],
+        initialState: "enter",
+        states: [
+          { id: "enter", label: "Speeding up", clip: inkClip("enter", 0.25, "Ink lines rush in from the corners and cover the coloured forest") },
+          { id: "exit", label: "Slowing down", clip: inkClip("exit", 0.25, "The drawing opens from the centre and the coloured forest returns") },
+        ],
+      },
+      {
+        id: "flare",
+        title: "Two flares for one sun",
+        description: "Soft light rays look natural in colour, but lines cannot show a soft gradient: the whole glow turns into one empty patch.",
+        details: "The scene has two lens flares on the same sun. The coloured image uses a soft one, and the drawing uses a hard-edged star whose rays stay readable as blank paper. They swap during the second half of the transition.",
+        bullets: [
+          { title: "Part of the picture", text: "Both are real lens flares in the scene. Leaves in front of the sun weaken them, and the drawing only sees the result." },
+          { title: "Changed only while rendering", text: "Flares and field of view are set just before the camera renders and restored right after, so other cameras and camera scripts keep their own values." },
+          { title: "Borrowed parts", text: "The soft flare is adapted from the Sun preset in the URP samples, and the ground texture comes from the Shader Graph samples." },
+        ],
+        initialState: "star",
+        states: [
+          { id: "colour", label: "Soft flare in colour", image: inkImage("flare-normal", "The forest in colour with soft golden rays around the sun") },
+          { id: "soft", label: "Soft flare in the drawing", image: inkImage("flare-unswapped", "The drawing with an empty round patch around the sun") },
+          { id: "star", label: "Star in the drawing", image: inkImage("drawing", "The drawing with clear white rays around the sun") },
         ],
       },
     ],

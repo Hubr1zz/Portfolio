@@ -19,6 +19,7 @@ const expectedRoutes = [
   "projects/rendering-studies",
   "projects/rendering-studies/marsh-water",
   "projects/rendering-studies/grass-field",
+  "projects/rendering-studies/ink-speed-lines",
   "projects/fractal-shelter",
   "projects/ariadne",
   "projects/punch-in-rush",

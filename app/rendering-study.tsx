@@ -20,7 +20,33 @@ function playUnlessReducedMotion(video: HTMLVideoElement | null) {
 
 function RenderingVideo({ clip, videoRef }: { clip: RenderingClip; videoRef: RefObject<HTMLVideoElement | null> }) {
   const { t } = useI18n();
-  return <video key={clip.src} ref={videoRef} src={assetPath(clip.src)} poster={assetPath(clip.poster)} width={clip.width} height={clip.height} muted playsInline controls preload="metadata" aria-label={clip.alt}><track kind="captions" /><a href={assetPath(clip.src)}>{t("rendering.openVideo")}</a></video>;
+  const [slow, setSlow] = useState(false);
+  const rate = slow && clip.slowRate ? clip.slowRate : 1;
+
+  // The default rate is set too, because the browser goes back to it whenever the clip loads.
+  useEffect(() => {
+    if (!videoRef.current)
+      return;
+    videoRef.current.defaultPlaybackRate = rate;
+    videoRef.current.playbackRate = rate;
+  }, [clip.src, rate, videoRef]);
+
+  function toggleSlow() {
+    setSlow(!slow);
+    playUnlessReducedMotion(videoRef.current);
+  }
+
+  const video = <video key={clip.src} ref={videoRef} src={assetPath(clip.src)} poster={assetPath(clip.poster)} width={clip.width} height={clip.height} muted playsInline controls preload="metadata" aria-label={clip.alt}><track kind="captions" /><a href={assetPath(clip.src)}>{t("rendering.openVideo")}</a></video>;
+  if (!clip.slowRate)
+    return video;
+  return (
+    <>
+      {video}
+      <div className="rendering-gallery-controls rendering-video-controls">
+        <button type="button" aria-pressed={slow} onClick={toggleSlow}>{t("rendering.slowMotion", { rate: clip.slowRate })}</button>
+      </div>
+    </>
+  );
 }
 
 // Picks one clip or picture of a set. Only a selection the visitor made starts a clip; the first one waits for the play button.

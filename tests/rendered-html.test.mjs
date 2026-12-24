@@ -111,6 +111,20 @@ test("the grass field study breaks the effect down chapter by chapter", async ()
   assert.doesNotMatch(html, /Technical notes|Five versions, one pond/);
 });
 
+test("the ink speed lines study offers slow motion on its transition clips", async () => {
+  const hub = await htmlAt("/projects/rendering-studies");
+  assert.match(hub, /href="\/projects\/rendering-studies\/ink-speed-lines\/?"/);
+
+  const html = await htmlAt("/projects/rendering-studies/ink-speed-lines");
+  assert.match(html, /<title>Ink Speed Lines — Leon Zhou<\/title>/i);
+  for (const id of ["tone", "ink", "motion", "distance", "transition", "flare"]) {
+    assert.ok(html.includes(`id="chapter-${id}"`), `ink chapter: ${id}`);
+    assert.ok(html.includes(`href="#chapter-${id}"`), `ink chapter index: ${id}`);
+  }
+  assert.ok(html.includes("/videos/ink-speed-lines/enter.mp4"), "the transition chapter should open on its clip");
+  assert.match(html, /aria-pressed="false"[^>]*>Slow motion 0\.25×<\/button>/);
+});
+
 test("the tactical design document keeps the GitHub vault link on its case page", async () => {
   const html = await htmlAt("/projects/tactics-design");
   assert.match(html, /GitHub design document/);
